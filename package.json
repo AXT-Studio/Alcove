@@ -1,0 +1,39 @@
+{
+    "name": "Alcove",
+    "version": "1.0.0",
+    "description": "",
+    "keywords": [],
+    "license": "MIT",
+    "author": "",
+    "type": "module",
+    "main": "index.js",
+    "scripts": {
+        "dev": "wxt",
+        "dev:firefox": "wxt -b firefox",
+        "build": "wxt build",
+        "build:firefox": "wxt build -b firefox",
+        "zip": "wxt zip",
+        "zip:firefox": "wxt zip -b firefox",
+        "postinstall": "wxt prepare",
+        "prepare": "vp config"
+    },
+    "dependencies": {
+        "@preact/signals": "^2.11.4",
+        "preact": "^11.2.0"
+    },
+    "devDependencies": {
+        "@preact/preset-vite": "^2.10.6",
+        "typescript": "^7.0.2",
+        "vite-plus": "catalog:",
+        "web-ext": "^10.8.0",
+        "wxt": "^0.21.5"
+    },
+    "devEngines": {
+        "packageManager": {
+            "name": "pnpm",
+            "version": "12.21.0",
+            "onFail": "download"
+        }
+    },
+    "packageManager": "pnpm@12.21.0"
+}
