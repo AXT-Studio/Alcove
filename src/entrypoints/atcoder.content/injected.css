@@ -1,0 +1,40 @@
+/* AtCoderのページのCSSを調整してAlcoveのパネル(#axt-alcove-app)を差し込むCSS */
+
+/* viewport幅が狭いときに消したいので一旦noneつけとく */
+#axt-alcove-app {
+    display: none;
+}
+
+/* 幅が1200px以上のときだけ見えるようにする */
+@media (min-width: 1200px) {
+    :root {
+        --container-width: clamp(600px, 50vw, 1200px);
+    }
+    /* Chromeだと拡張機能のcontent CSSがページのCSSより先に入る都合上BootstrapのCSSに負けることがあり、ちょっとセレクタ強め */
+    html body .container {
+        width: var(--container-width);
+        max-width: var(--container-width);
+        margin-left: 2rem;
+        margin-right: calc(-1 * var(--container-width));
+    }
+    /* もとのcontainerの影が強いので弱める */
+    html body .float-container > #main-container {
+        box-shadow: 0px 0px 4px 2px #888;
+    }
+    /* Alcoveのパネルを見せる */
+    #axt-alcove-app {
+        display: block;
+        position: fixed;
+        /* 上に#navbar-collapse(50px)があるので、上部は50px+2rem空ける */
+        top: calc(50px + 2rem);
+        /* 下に#fixed-server-timer(80px)があるので、下部は80px+2rem空ける */
+        bottom: calc(80px + 2rem);
+        /* 右は何もないので2rem空ける */
+        right: 2rem;
+        /* 左は.container + 余白 */
+        left: calc(var(--container-width) + 2rem + 2rem);
+        /* あまり大きすぎるとAtCoder本体のpopupに勝ってしまうのでz-indexは程々に。1000くらいなら大丈夫そうということがわかっている */
+        z-index: 1000;
+        box-sizing: border-box;
+    }
+}

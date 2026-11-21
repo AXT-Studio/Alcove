@@ -7,4 +7,10 @@ export default defineConfig({
     vite: () => ({
         plugins: [preact()],
     }),
+    webExt: {
+        startUrls: [
+            "https://atcoder.jp/contests/abs/tasks/practice_1",
+            "https://www.share-oj.net/problems/0zJJBYksms3jZiZ8CM65dT",
+        ],
+    },
 });
