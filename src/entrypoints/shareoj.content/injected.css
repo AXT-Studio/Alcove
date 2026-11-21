@@ -1,4 +1,5 @@
 /* ShareOJのページのCSSを調整してAlcoveのパネル(#axt-alcove-app)を差し込むCSS */
+/* パネルがDOMにある間だけ、ページ側のレイアウトを変える */
 
 /* viewport幅が狭いときに消したいので一旦noneつけとく */
 #axt-alcove-app {
@@ -7,20 +8,20 @@
 
 /* 幅が1200px以上のときだけ見えるようにする */
 @media (min-width: 1200px) {
-    :root {
+    html:has(#axt-alcove-app) {
         --container-width: clamp(600px, 45vw, 1200px);
         --site-shell-padding-inline: calc(clamp(20px, 4vw, 48px));
     }
-    .site-shell {
+    html:has(#axt-alcove-app) .site-shell {
         max-width: none;
         padding-inline: var(--site-shell-padding-inline);
     }
-    #main {
+    html:has(#axt-alcove-app) #main {
         display: grid;
         grid-template-columns: 1fr var(--container-width);
         column-gap: 2rem;
     }
-    .site-footer {
+    html:has(#axt-alcove-app) .site-footer {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         width: calc(100% - var(--container-width) - 2rem);
     }
