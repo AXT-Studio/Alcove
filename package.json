@@ -8,18 +8,22 @@
     "type": "module",
     "main": "index.js",
     "scripts": {
-        "dev": "wxt",
+        "dev:chrome": "wxt",
         "dev:firefox": "wxt -b firefox",
-        "build": "wxt build",
+        "build:chrome": "wxt build",
         "build:firefox": "wxt build -b firefox",
-        "zip": "wxt zip",
+        "zip:chrome": "wxt zip",
         "zip:firefox": "wxt zip -b firefox",
         "postinstall": "wxt prepare",
         "prepare": "vp config"
     },
     "dependencies": {
         "@preact/signals": "^2.11.4",
-        "preact": "^11.2.0"
+        "@tsrs/wasm": "7.1.0-beta.tsrs3",
+        "lucide-preact": "^1.76.0",
+        "monaco-editor": "^0.57.0",
+        "preact": "^11.2.0",
+        "quickjs-emscripten-core": "^0.32.0"
     },
     "devDependencies": {
         "@preact/preset-vite": "^2.10.6",
