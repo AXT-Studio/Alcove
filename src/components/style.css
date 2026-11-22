@@ -1,3 +1,857 @@
 #axt-alcove-app {
-    background-color: rebeccapurple;
+    /* モノクロ + アクセント (oklch H=281.44) */
+    --alcove-bg: #0b0b0b;
+    --alcove-surface: #121212;
+    --alcove-raised: #1b1b1b;
+    --alcove-hover: #242424;
+    --alcove-border: #262626;
+    --alcove-border-ui: #5a5a5a;
+    --alcove-text: #f5f5f5;
+    --alcove-muted: #a3a3a3;
+
+    --alcove-accent: oklch(0.58 0.2 281.44);
+    --alcove-accent-hover: oklch(0.53 0.21 281.44);
+    --alcove-accent-fg: oklch(0.74 0.14 281.44);
+    --alcove-accent-tint: color-mix(in oklab, var(--alcove-accent) 16%, transparent);
+    --alcove-accent-line: color-mix(in oklab, var(--alcove-accent) 55%, transparent);
+
+    /* Semantic colors (AtCoder 準拠のジャッジ結果 + エラー) */
+    --alcove-ac-bg: #2f8545;
+    --alcove-ac-fg: #ffffff;
+    --alcove-warn-bg: #f0ad4e;
+    --alcove-warn-fg: #141008;
+    --alcove-wj-bg: #636363;
+    --alcove-wj-fg: #ffffff;
+    --alcove-error: #f87171;
+
+    --alcove-radius-sm: 4px;
+    --alcove-radius-md: 6px;
+    --alcove-radius-lg: 8px;
+    --alcove-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    box-sizing: border-box;
+    background: var(--alcove-bg);
+    color: var(--alcove-text);
+    color-scheme: dark;
+    accent-color: var(--alcove-accent);
+    font-family:
+        Inter, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+        "Segoe UI", sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    scrollbar-color: var(--alcove-border-ui) transparent;
+    border: 1px solid var(--alcove-border);
+    border-radius: var(--alcove-radius-lg);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.36);
+}
+
+#axt-alcove-app,
+#axt-alcove-app * {
+    box-sizing: border-box;
+}
+
+#axt-alcove-app.alcove-boot {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    color: var(--alcove-muted);
+}
+
+#axt-alcove-app.alcove {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#axt-alcove-app button,
+#axt-alcove-app input,
+#axt-alcove-app select,
+#axt-alcove-app textarea {
+    font: inherit;
+    color: inherit;
+    margin: 0;
+}
+
+#axt-alcove-app button {
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transition:
+        background-color 120ms ease,
+        border-color 120ms ease,
+        color 120ms ease;
+}
+
+#axt-alcove-app button:disabled {
+    cursor: default;
+    opacity: 0.42;
+}
+
+#axt-alcove-app :focus-visible {
+    outline: 2px solid var(--alcove-accent);
+    outline-offset: 1px;
+}
+
+/* Header */
+#axt-alcove-app .alcove-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 40px;
+    padding: 0 8px;
+    background: var(--alcove-surface);
+    border-bottom: 1px solid var(--alcove-border);
+}
+
+#axt-alcove-app .alcove-file-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    padding: 0 8px;
+    background: var(--alcove-raised);
+    border: 1px solid var(--alcove-border-ui);
+    border-radius: var(--alcove-radius-md);
+    text-align: start;
+}
+
+#axt-alcove-app .alcove-file-trigger:hover {
+    background: var(--alcove-hover);
+    border-color: var(--alcove-muted);
+}
+
+#axt-alcove-app .alcove-file-trigger[aria-expanded="true"] {
+    border-color: var(--alcove-accent);
+    background: var(--alcove-hover);
+}
+
+#axt-alcove-app .alcove-file-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+#axt-alcove-app .alcove-chevron {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--alcove-muted);
+}
+
+#axt-alcove-app .alcove-gear {
+    flex: none;
+}
+
+#axt-alcove-app .alcove-icon-button {
+    display: grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border: 1px solid transparent;
+    border-radius: var(--alcove-radius-md);
+    color: var(--alcove-muted);
+}
+
+#axt-alcove-app .alcove-icon-button:hover:not(:disabled) {
+    color: var(--alcove-text);
+    background: var(--alcove-hover);
+    border-color: var(--alcove-border-ui);
+}
+
+/* File kind badges: モノクロ + アクセントのみ */
+#axt-alcove-app .alcove-kind {
+    flex: none;
+    padding: 0 5px;
+    border: 1px solid var(--alcove-border-ui);
+    border-radius: var(--alcove-radius-sm);
+    font-family: var(--alcove-mono);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
+}
+
+#axt-alcove-app .alcove-kind[data-kind="sol"] {
+    color: var(--alcove-accent-fg);
+    background: var(--alcove-accent-tint);
+    border-color: var(--alcove-accent-line);
+}
+
+#axt-alcove-app .alcove-kind[data-kind="gen"] {
+    color: var(--alcove-text);
+    background: var(--alcove-hover);
+    border-color: var(--alcove-border-ui);
+}
+
+#axt-alcove-app .alcove-kind[data-kind="jdg"] {
+    color: var(--alcove-muted);
+    background: transparent;
+    border-color: var(--alcove-border-ui);
+}
+
+/* Editor */
+#axt-alcove-app .alcove-editor {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: var(--alcove-bg);
+}
+
+#axt-alcove-app .alcove-monaco,
+#axt-alcove-app .alcove-fallback {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--alcove-bg);
+    color-scheme: dark;
+}
+
+#axt-alcove-app .alcove-fallback {
+    resize: none;
+    border: 0;
+    padding: 10px;
+    background: var(--alcove-bg);
+    font-family: var(--alcove-mono);
+}
+
+/* Bottom panel */
+#axt-alcove-app .alcove-bottom {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    min-height: 0;
+    background: var(--alcove-surface);
+    border-top: 1px solid var(--alcove-border);
+}
+
+#axt-alcove-app.alcove[data-tab="manual"] .alcove-bottom {
+    flex: 0 0 50%;
+}
+
+#axt-alcove-app .alcove-stage {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-height: 0;
+}
+
+#axt-alcove-app.alcove[data-tab="manual"] .alcove-stage {
+    flex: 1;
+}
+
+#axt-alcove-app .alcove-panel {
+    grid-area: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+#axt-alcove-app .alcove-panel[hidden] {
+    pointer-events: none;
+}
+
+#axt-alcove-app.alcove[data-tab="manual"] .alcove-panel-body,
+#axt-alcove-app.alcove[data-tab="manual"] .alcove-manual {
+    height: 100%;
+    min-height: 0;
+}
+
+#axt-alcove-app .alcove-sample,
+#axt-alcove-app .alcove-custom,
+#axt-alcove-app .alcove-manual {
+    display: flex;
+    gap: 8px;
+    padding: 8px 10px;
+}
+
+/* Sample tab */
+#axt-alcove-app .alcove-sample {
+    align-items: center;
+    overflow-x: auto;
+}
+
+#axt-alcove-app .alcove-sample-all,
+#axt-alcove-app .alcove-custom-status > button,
+#axt-alcove-app .alcove-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    background: var(--alcove-raised);
+    border: 1px solid var(--alcove-border-ui);
+    border-radius: var(--alcove-radius-md);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+#axt-alcove-app .alcove-sample-all:hover:not(:disabled),
+#axt-alcove-app .alcove-custom-status > button:hover:not(:disabled),
+#axt-alcove-app .alcove-close:hover:not(:disabled) {
+    background: var(--alcove-hover);
+    border-color: var(--alcove-muted);
+}
+
+#axt-alcove-app .alcove-pill {
+    display: inline-flex;
+    flex: none;
+    align-items: stretch;
+    height: 28px;
+    background: var(--alcove-raised);
+    border: 1px solid var(--alcove-border-ui);
+    border-radius: var(--alcove-radius-md);
+    overflow: hidden;
+}
+
+#axt-alcove-app .alcove-pill button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    color: var(--alcove-text);
+}
+
+#axt-alcove-app .alcove-pill button:hover:not(:disabled) {
+    background: var(--alcove-hover);
+}
+
+#axt-alcove-app .alcove-pill button + button {
+    padding: 0 7px;
+    color: var(--alcove-muted);
+    border-inline-start: 1px solid var(--alcove-border);
+}
+
+#axt-alcove-app .alcove-pill button + button:hover:not(:disabled) {
+    color: var(--alcove-text);
+}
+
+/* AtCoder 準拠のジャッジ結果バッジ */
+#axt-alcove-app .alcove-verdict,
+#axt-alcove-app .alcove-pill-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 26px;
+    padding: 0 6px;
+    border-radius: 3px;
+    font-family: var(--alcove-mono);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    letter-spacing: 0.02em;
+}
+
+#axt-alcove-app .alcove-verdict[data-verdict="AC"],
+#axt-alcove-app .alcove-pill[data-verdict="AC"] .alcove-pill-mark {
+    background: var(--alcove-ac-bg);
+    color: var(--alcove-ac-fg);
+}
+
+#axt-alcove-app .alcove-verdict[data-verdict="WA"],
+#axt-alcove-app .alcove-verdict[data-verdict="RE"],
+#axt-alcove-app .alcove-verdict[data-verdict="CE"],
+#axt-alcove-app .alcove-verdict[data-verdict="TLE"],
+#axt-alcove-app .alcove-pill[data-verdict="WA"] .alcove-pill-mark,
+#axt-alcove-app .alcove-pill[data-verdict="RE"] .alcove-pill-mark,
+#axt-alcove-app .alcove-pill[data-verdict="CE"] .alcove-pill-mark,
+#axt-alcove-app .alcove-pill[data-verdict="TLE"] .alcove-pill-mark {
+    background: var(--alcove-warn-bg);
+    color: var(--alcove-warn-fg);
+}
+
+#axt-alcove-app .alcove-pill[data-running="true"] .alcove-pill-mark {
+    background: var(--alcove-wj-bg);
+    color: var(--alcove-wj-fg);
+}
+
+/* Custom tab */
+#axt-alcove-app .alcove-custom {
+    flex-direction: column;
+}
+
+#axt-alcove-app .alcove-custom-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+#axt-alcove-app .alcove-custom-row > label,
+#axt-alcove-app .alcove-settings label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+#axt-alcove-app .alcove-custom-row > label {
+    flex: 1;
+}
+
+#axt-alcove-app .alcove-custom-row > label > span {
+    color: var(--alcove-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+#axt-alcove-app .alcove-custom-row select,
+#axt-alcove-app .alcove-submit select,
+#axt-alcove-app .alcove-settings select,
+#axt-alcove-app .alcove-settings input[type="number"],
+#axt-alcove-app .alcove-count input,
+#axt-alcove-app .alcove-rename {
+    min-width: 0;
+    height: 28px;
+    padding: 0 8px;
+    background: var(--alcove-bg);
+    border: 1px solid var(--alcove-border-ui);
+    border-radius: var(--alcove-radius-md);
+    transition: border-color 120ms ease;
+}
+
+#axt-alcove-app .alcove-custom-row select:hover,
+#axt-alcove-app .alcove-submit select:hover,
+#axt-alcove-app .alcove-settings select:hover,
+#axt-alcove-app .alcove-settings input[type="number"]:hover,
+#axt-alcove-app .alcove-count input:hover {
+    border-color: var(--alcove-muted);
+}
+
+#axt-alcove-app .alcove-custom-row select {
+    flex: 1;
+}
+
+#axt-alcove-app .alcove-count {
+    flex: none;
+}
+
+#axt-alcove-app .alcove-count input {
+    width: 4.5rem;
+    font-family: var(--alcove-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+#axt-alcove-app .alcove-run {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex: none;
+    min-inline-size: 32px;
+    block-size: 28px;
+    padding: 0 10px;
+    background: var(--alcove-raised);
+    border: 1px solid var(--alcove-border-ui);
+    border-radius: var(--alcove-radius-md);
+    font-weight: 500;
+}
+
+#axt-alcove-app .alcove-run:hover:not(:disabled) {
+    background: var(--alcove-hover);
+    border-color: var(--alcove-muted);
+}
+
+#axt-alcove-app .alcove-submit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex: none;
+    block-size: 28px;
+    padding: 0 12px;
+    background: var(--alcove-accent);
+    color: #ffffff;
+    border: 1px solid transparent;
+    border-radius: var(--alcove-radius-md);
+    font-weight: 600;
+}
+
+#axt-alcove-app .alcove-submit-button:hover:not(:disabled) {
+    background: var(--alcove-accent-hover);
+}
+
+#axt-alcove-app .alcove-custom-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
+    flex: none;
+}
+
+#axt-alcove-app .alcove-num {
+    font-family: var(--alcove-mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--alcove-muted);
+}
+
+/* Manual tab */
+#axt-alcove-app .alcove-manual {
+    flex-direction: column;
+    min-height: 0;
+}
+
+#axt-alcove-app .alcove-columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+}
+
+#axt-alcove-app .alcove-columns label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    min-height: 0;
+}
+
+#axt-alcove-app .alcove-columns label > span {
+    color: var(--alcove-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+#axt-alcove-app .alcove-columns textarea {
+    flex: 1;
+    min-height: 0;
+    resize: none;
+    padding: 8px;
+    background: var(--alcove-bg);
+    border: 1px solid var(--alcove-border-ui);
+    border-radius: var(--alcove-radius-md);
+    font-family: var(--alcove-mono);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#axt-alcove-app .alcove-columns textarea[readonly] {
+    background: var(--alcove-raised);
+    border-color: var(--alcove-border);
+}
+
+#axt-alcove-app .alcove-manual-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    min-width: 0;
+}
+
+#axt-alcove-app .alcove-manual-bar .alcove-error {
+    min-width: 0;
+}
+
+/* Bottom bar & tabs */
+#axt-alcove-app .alcove-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 40px;
+    padding: 0 8px 0 4px;
+    min-width: 0;
+    background: var(--alcove-surface);
+    border-top: 1px solid var(--alcove-border);
+}
+
+#axt-alcove-app .alcove-tabs {
+    display: flex;
+    align-items: stretch;
+    align-self: stretch;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scroll-padding-inline: 8px;
+}
+
+#axt-alcove-app [focusgroup~="tablist"] > button {
+    position: relative;
+    flex: none;
+    padding: 0 12px;
+    color: var(--alcove-muted);
+    font-weight: 500;
+}
+
+#axt-alcove-app [focusgroup~="tablist"] > button:hover {
+    color: var(--alcove-text);
+}
+
+#axt-alcove-app [focusgroup~="tablist"] > button[aria-selected="true"] {
+    color: var(--alcove-text);
+}
+
+#axt-alcove-app [focusgroup~="tablist"] > button[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 2px solid var(--alcove-accent);
+}
+
+#axt-alcove-app .alcove-submit {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+}
+
+#axt-alcove-app .alcove-submit select {
+    max-width: 9.5rem;
+}
+
+#axt-alcove-app .alcove-error {
+    margin: 0;
+    color: var(--alcove-error);
+    font-size: 12px;
+}
+
+#axt-alcove-app .alcove-submit-error {
+    padding: 0 10px 6px;
+}
+
+#axt-alcove-app .alcove-muted {
+    color: var(--alcove-muted);
+}
+
+/* Popovers */
+#axt-alcove-app .alcove-popover:is(:popover-open, .\:popover-open) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    background: var(--alcove-surface);
+    color: var(--alcove-text);
+    border: 1px solid var(--alcove-border-ui);
+    border-radius: var(--alcove-radius-lg);
+    box-shadow: 0 14px 36px rgb(0 0 0 / 0.55);
+    overscroll-behavior: contain;
+}
+
+@supports (position-area: block-end) {
+    #axt-alcove-app .alcove-popover {
+        inset: auto;
+        margin: 0;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks:
+            flip-block,
+            flip-inline,
+            flip-block flip-inline;
+    }
+}
+
+@supports not (position-area: block-end) {
+    #axt-alcove-app .alcove-popover {
+        position: fixed;
+        inset: auto;
+        margin: 0;
+    }
+}
+
+#axt-alcove-app .alcove-file-menu:is(:popover-open, .\:popover-open) {
+    min-inline-size: 18.5rem;
+    max-inline-size: min(24rem, calc(100vw - 16px));
+    max-block-size: min(70vh, 24rem);
+    overflow: auto;
+}
+
+#axt-alcove-app [focusgroup~="menu"] {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+#axt-alcove-app [focusgroup~="menu"] hr {
+    width: 100%;
+    margin: 6px 0;
+    border: 0;
+    border-top: 1px solid var(--alcove-border);
+}
+
+#axt-alcove-app .alcove-file-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+#axt-alcove-app .alcove-file-open,
+#axt-alcove-app .alcove-rename {
+    flex: 1;
+    min-width: 0;
+}
+
+#axt-alcove-app .alcove-file-open {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: var(--alcove-radius-md);
+    text-align: start;
+}
+
+#axt-alcove-app .alcove-file-open:hover {
+    background: var(--alcove-hover);
+}
+
+#axt-alcove-app .alcove-file-open[aria-current="true"] {
+    background: var(--alcove-accent-tint);
+}
+
+#axt-alcove-app .alcove-file-row .alcove-icon-button {
+    border: 0;
+}
+
+#axt-alcove-app .alcove-add {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px;
+}
+
+#axt-alcove-app .alcove-add > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    color: var(--alcove-muted);
+    font-size: 12px;
+}
+
+#axt-alcove-app .alcove-add > button {
+    border: 1px solid var(--alcove-border-ui);
+    border-radius: var(--alcove-radius-sm);
+    padding: 2px 7px;
+    font-family: var(--alcove-mono);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+#axt-alcove-app .alcove-add > button:hover {
+    background: var(--alcove-hover);
+    border-color: var(--alcove-muted);
+}
+
+#axt-alcove-app .alcove-settings:is(:popover-open, .\:popover-open) {
+    gap: 10px;
+    padding: 14px;
+    inline-size: min(21rem, calc(100vw - 16px));
+    max-inline-size: min(21rem, calc(100vw - 16px));
+    block-size: fit-content;
+    inset-inline: auto;
+}
+
+@supports (position-area: block-end) {
+    #axt-alcove-app .alcove-settings {
+        /* 歯車は行末にあるので、ダイアログは直下のインライン開始側に置く。 */
+        position-area: block-end inline-start;
+        justify-self: end;
+        align-self: start;
+    }
+}
+
+#axt-alcove-app .alcove-settings h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#axt-alcove-app .alcove-settings label {
+    justify-content: space-between;
+}
+
+#axt-alcove-app .alcove-settings input[type="number"],
+#axt-alcove-app .alcove-settings select {
+    width: 9rem;
+}
+
+#axt-alcove-app .alcove-check {
+    justify-content: flex-start;
+}
+
+#axt-alcove-app .alcove-close {
+    justify-self: end;
+    align-self: end;
+}
+
+/* accent-color 非対応ブラウザ向けフォールバック */
+@supports not (accent-color: var(--alcove-accent)) {
+    #axt-alcove-app .alcove-check {
+        position: relative;
+        padding-inline-start: 24px;
+        cursor: pointer;
+    }
+
+    #axt-alcove-app .alcove-check input[type="checkbox"] {
+        position: absolute;
+        clip-path: inset(50%);
+        overflow: hidden;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        border: 0;
+        white-space: nowrap;
+    }
+
+    #axt-alcove-app .alcove-check input[type="checkbox"] + span::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        border: 1px solid var(--alcove-border-ui);
+        border-radius: 3px;
+        background: var(--alcove-bg);
+    }
+
+    #axt-alcove-app .alcove-check input[type="checkbox"]:checked + span::before {
+        background: var(--alcove-accent);
+        border-color: var(--alcove-accent);
+    }
+
+    #axt-alcove-app .alcove-check input[type="checkbox"]:checked + span::after {
+        content: "✓";
+        position: absolute;
+        inset-inline-start: 3px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #axt-alcove-app button,
+    #axt-alcove-app select,
+    #axt-alcove-app input {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    #axt-alcove-app,
+    #axt-alcove-app .alcove-popover:is(:popover-open, .\:popover-open) {
+        box-shadow: none;
+        border: 1px solid CanvasText;
+    }
+
+    #axt-alcove-app .alcove-verdict,
+    #axt-alcove-app .alcove-pill-mark {
+        border: 1px solid CanvasText;
+    }
 }

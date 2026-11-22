@@ -1,20 +1,28 @@
 import preact from "@preact/preset-vite";
 import { defineConfig } from "wxt";
+import { bundleEditorPage } from "./src/build/bundle-editor-page";
 
 const wasmUnsafeEvalCsp = "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';";
 
 export default defineConfig({
     srcDir: "src",
     outDir: "dist",
-    manifest: ({ manifestVersion }) => ({
-        permissions: [...(manifestVersion === 3 ? ["offscreen"] : []), "storage", "unlimitedStorage"],
-        // MV2 の既定 CSP は wasm をコンパイルできない。MV3 は Chrome の既定と同じ内容を明示する。
-        content_security_policy: {
-            extension_pages: wasmUnsafeEvalCsp,
-        },
-    }),
+    manifest: ({ manifestVersion }) => {
+        const editorResources = ["editor.html"];
+        const editorMatches = ["https://atcoder.jp/*", "https://www.share-oj.net/*"];
+        return {
+            permissions: [...(manifestVersion === 3 ? ["offscreen"] : []), "storage", "unlimitedStorage"],
+            // MV2 の既定 CSP は wasm をコンパイルできない。MV3 は Chrome の既定と同じ内容を明示する。
+            content_security_policy: {
+                extension_pages: wasmUnsafeEvalCsp,
+            },
+            // コンテンツスクリプトの iframe から editor.html を開く。Worker はその拡張機能ページ内で動く。
+            web_accessible_resources:
+                manifestVersion === 2 ? editorResources : [{ resources: editorResources, matches: editorMatches }],
+        };
+    },
     vite: () => ({
-        plugins: [preact()],
+        plugins: [preact(), bundleEditorPage()],
         worker: {
             format: "es",
             plugins: () => [

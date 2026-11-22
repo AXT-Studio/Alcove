@@ -27,26 +27,19 @@ export async function executeCode<P extends string[], R>(
     timeLimit: number,
 ): Promise<CodeExecutionResult<R>> {
     const execId = crypto.randomUUID();
-    const report = new Promise<ReportMessage>((resolve, reject) => {
-        const listener = (message: unknown): void => {
-            if (!isReportMessage(message) || message.execId !== execId) return;
-            browser.runtime.onMessage.removeListener(listener);
-            resolve(message);
-        };
-        browser.runtime.onMessage.addListener(listener);
-        const request = {
-            kind: "request",
-            execId,
-            code,
-            fnName,
-            fnParams,
-            isStrict,
-            timeLimit,
-        } satisfies RequestMessage;
-        void browser.runtime.sendMessage(request).catch((error: unknown) => {
-            browser.runtime.onMessage.removeListener(listener);
-            reject(error instanceof Error ? error : new Error(String(error)));
-        });
-    });
-    return toResult(await report);
+    const request = {
+        kind: "request",
+        execId,
+        code,
+        fnName,
+        fnParams,
+        isStrict,
+        timeLimit,
+    } satisfies RequestMessage;
+    // 結果は sendMessage の応答で返す。runtime.sendMessage の再放送は Firefox の content script に届かない。
+    const message: unknown = await browser.runtime.sendMessage(request);
+    if (!isReportMessage(message) || message.execId !== execId) {
+        throw new Error("実行結果を受け取れませんでした。");
+    }
+    return toResult(message);
 }

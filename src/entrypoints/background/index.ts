@@ -5,6 +5,7 @@ import {
     isReturnMessage,
     toRelay,
     toReport,
+    type ReportMessage,
     type RequestMessage,
 } from "@/utils/code-executors/protocol";
 
@@ -70,52 +71,50 @@ const ensureOffscreenDocument = (): Promise<void> => {
     return openingOffscreen;
 };
 
-const reportFailure = (message: RequestMessage, error: unknown): void => {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    void browser.runtime.sendMessage(
-        toReport({
-            execId: message.execId,
-            status: "RE",
-            errorMessage,
-            time: -1,
-        }),
-    );
+const failureReport = (message: RequestMessage, error: unknown): ReportMessage =>
+    toReport({
+        execId: message.execId,
+        status: "RE",
+        errorMessage: error instanceof Error ? error.message : String(error),
+        time: -1,
+    });
+
+type ReportResponder = (report: ReportMessage) => void;
+
+// execId ごとに、content script の sendMessage へ返す関数を持つ。
+const pendingResponses = new Map<string, ReportResponder>();
+
+const settle = (execId: string, report: ReportMessage): void => {
+    const respond = pendingResponses.get(execId);
+    pendingResponses.delete(execId);
+    respond?.(report);
 };
 
-// MV3 では Service Worker から Worker を立てず、Offscreen Document に中継する。
-// relay 送信後に Service Worker が止まっても、return が再び起こす。
-const registerManifestV3Relay = (): void => {
+// 応答は listener が返す Promise。別の runtime.sendMessage は Firefox の content script に届かない。
+const registerExecutionHost = (): void => {
     browser.runtime.onMessage.addListener((message: unknown) => {
         if (isRequestMessage(message)) {
-            void ensureOffscreenDocument()
-                .then(() => browser.runtime.sendMessage(toRelay(message)))
-                .catch((error: unknown) => {
-                    reportFailure(message, error);
+            if (import.meta.env.MANIFEST_VERSION === 3) {
+                return new Promise<ReportMessage>((resolve) => {
+                    pendingResponses.set(message.execId, resolve);
+                    void ensureOffscreenDocument()
+                        .then(() => browser.runtime.sendMessage(toRelay(message)))
+                        .catch((error: unknown) => {
+                            settle(message.execId, failureReport(message, error));
+                        });
                 });
-            return;
+            }
+            return executeInDisposableWorker(message)
+                .then((result) => toReport(result))
+                .catch((error: unknown) => failureReport(message, error));
         }
-        if (isReturnMessage(message)) {
-            void browser.runtime.sendMessage(toReport(message));
+        if (import.meta.env.MANIFEST_VERSION === 3 && isReturnMessage(message)) {
+            settle(message.execId, toReport(message));
         }
-    });
-};
-
-// MV2 の Background Page は DOM を持つので、ここで直接 Worker を起動する。
-const registerManifestV2Host = (): void => {
-    browser.runtime.onMessage.addListener((message: unknown) => {
-        if (!isRequestMessage(message)) return;
-        void executeInDisposableWorker(message)
-            .then((result) => browser.runtime.sendMessage(toReport(result)))
-            .catch((error: unknown) => {
-                reportFailure(message, error);
-            });
+        return undefined;
     });
 };
 
 export default defineBackground(() => {
-    if (import.meta.env.MANIFEST_VERSION === 3) {
-        registerManifestV3Relay();
-        return;
-    }
-    registerManifestV2Host();
+    registerExecutionHost();
 });
