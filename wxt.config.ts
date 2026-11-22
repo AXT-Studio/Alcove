@@ -7,7 +7,7 @@ export default defineConfig({
     srcDir: "src",
     outDir: "dist",
     manifest: ({ manifestVersion }) => ({
-        ...(manifestVersion === 3 ? { permissions: ["offscreen"] } : {}),
+        permissions: [...(manifestVersion === 3 ? ["offscreen"] : []), "storage", "unlimitedStorage"],
         // MV2 の既定 CSP は wasm をコンパイルできない。MV3 は Chrome の既定と同じ内容を明示する。
         content_security_policy: {
             extension_pages: wasmUnsafeEvalCsp,
