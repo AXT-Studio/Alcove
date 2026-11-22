@@ -29,6 +29,7 @@
     },
     "devDependencies": {
         "@preact/preset-vite": "^2.10.6",
+        "happy-dom": "^21.0.4",
         "typescript": "^7.0.2",
         "vite-plus": "catalog:",
         "web-ext": "^10.8.0",
@@ -41,5 +42,9 @@
             "onFail": "download"
         }
     },
-    "packageManager": "pnpm@12.21.0"
+    "packageManager": "pnpm@12.21.0",
+    "catalog": {
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
+        "vite-plus": "1.7.0"
+    }
 }
