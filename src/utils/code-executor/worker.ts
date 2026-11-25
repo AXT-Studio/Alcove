@@ -1,0 +1,86 @@
+// ================================================================================================
+// Code Executor: Background Script
+// ================================================================================================
+
+import type {
+    PrepareMessageData,
+    ReadyMessageData,
+    ExecMessageData,
+    FinishedMessageData,
+    LanguageAdapterRunSatisfies,
+} from "@/utils/code-executor/protocol";
+import type { SupportedLanguages } from "../language-adapters/protocol";
+
+import * as plaintext from "@/utils/language-adapters/plaintext/mod";
+
+// ----------------------------------------------------------------
+// Language Adapters Moduleの選択
+// ----------------------------------------------------------------
+
+/** 実行言語のCtxが入るが、実行されるまでどのCtxが入るかわからないのでunknown */
+let ctx: unknown = null;
+
+/** 実行言語のrunが入るが、実行されるまでどのrunが入るかわからないのでunknown */
+let run: LanguageAdapterRunSatisfies<unknown> | null = null;
+
+/** 使用言語を選択 */
+const getModule = (language: SupportedLanguages) => {
+    return plaintext;
+};
+
+// ----------------------------------------------------------------
+// 1. prepare -> ready
+// ----------------------------------------------------------------
+
+const prepareListener = async (data: PrepareMessageData): Promise<ReadyMessageData> => {
+    const { execId, language, code } = data;
+    const module = getModule(language);
+    const initResult = await module.init(code);
+    if (initResult.status === "ok") {
+        ctx = initResult.ctx;
+        run = module.run as LanguageAdapterRunSatisfies<unknown>;
+        return {
+            execId,
+            kind: "ready",
+            status: "ok",
+        };
+    } else {
+        return {
+            execId,
+            kind: "ready",
+            status: "CE",
+            message: initResult.message,
+        };
+    }
+};
+
+// ----------------------------------------------------------------
+// 2. exec -> finished
+// ----------------------------------------------------------------
+
+const execListener = async (data: ExecMessageData): Promise<FinishedMessageData> => {
+    const { execId, stdin } = data;
+    if (run == null || ctx == null) {
+        return { execId, kind: "finished", status: "RE", message: "[System] Runner Initialization failed." };
+    }
+    const runResult = await run(ctx, stdin);
+    if (runResult.status === "ok") {
+        return { execId, kind: "finished", status: "ok", stdout: runResult.stdout };
+    } else {
+        return { execId, kind: "finished", status: "RE", message: runResult.message };
+    }
+};
+
+// ----------------------------------------------------------------
+// 登録
+// ----------------------------------------------------------------
+
+self.addEventListener("message", async (event: Event) => {
+    const data: { kind?: string } = event instanceof MessageEvent ? event.data : undefined;
+    if (data?.kind === "prepare") {
+        self.postMessage(await prepareListener(data as PrepareMessageData));
+    }
+    if (data?.kind === "exec") {
+        self.postMessage(await execListener(data as ExecMessageData));
+    }
+});
