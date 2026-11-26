@@ -102,6 +102,11 @@ const ensureCachedAsset = async (
 export default defineWxtModule({
     name: "Download Public Assets",
     setup(wxt) {
+        wxt.hook("prepare:publicPaths", (_, paths) => {
+            for (const asset of externalPublicAssets) {
+                paths.push(asset.relativeDest);
+            }
+        });
         wxt.hook("build:publicAssets", async (_, assets) => {
             for (const asset of externalPublicAssets) {
                 const absoluteSrc = await ensureCachedAsset(wxt.config.root, asset, wxt.logger);
