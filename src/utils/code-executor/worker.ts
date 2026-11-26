@@ -14,6 +14,7 @@ import type { SupportedLanguages } from "../language-adapters/protocol";
 import * as plaintext from "@/utils/language-adapters/plaintext/mod";
 import * as brainfuck from "@/utils/language-adapters/brainfuck/mod";
 import * as javascript from "@/utils/language-adapters/javascript/mod";
+import * as typescript from "@/utils/language-adapters/typescript/mod";
 
 // ----------------------------------------------------------------
 // Language Adapters Moduleの選択
@@ -28,6 +29,8 @@ let run: LanguageAdapterRunSatisfies<unknown> | null = null;
 /** 使用言語を選択 */
 const getModule = (language: SupportedLanguages) => {
     switch (language) {
+        case "typescript":
+            return typescript;
         case "javascript":
             return javascript;
         case "brainfuck":
@@ -45,7 +48,7 @@ const prepareListener = async (data: PrepareMessageData): Promise<ReadyMessageDa
     const { execId, language, code } = data;
     const module = getModule(language);
     const initResult = await module.init(code, {
-        wasmFolderPath: data.wasmFolderPath,
+        rootFolderPath: data.rootFolderPath,
     });
     if (initResult.status === "ok") {
         ctx = initResult.ctx;

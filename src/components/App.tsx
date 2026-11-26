@@ -27,10 +27,10 @@ type RoleFields = {
 type Fields = Record<Role, RoleFields>;
 
 const initialFields = (): Fields => ({
-    gen: { code: "", language: "plaintext", timeLimit: "1000" },
-    sol: { code: "", language: "plaintext", timeLimit: "1000" },
-    ref: { code: "", language: "plaintext", timeLimit: "1000" },
-    jdg: { code: "", language: "plaintext", timeLimit: "1000" },
+    gen: { code: "", language: "plaintext", timeLimit: "2000" },
+    sol: { code: "", language: "plaintext", timeLimit: "2000" },
+    ref: { code: "", language: "plaintext", timeLimit: "2000" },
+    jdg: { code: "", language: "plaintext", timeLimit: "2000" },
 });
 
 type TestRunnerResult = Awaited<ReturnType<typeof runSingleTest>>;

@@ -16,7 +16,7 @@ export type Ctx = {
 };
 
 // 実行コンテキストの生成
-export const init: LanguageAdapterInitSatisfies<Ctx> = async (code, { wasmFolderPath }) => {
+export const init: LanguageAdapterInitSatisfies<Ctx> = async (code, { rootFolderPath }) => {
     try {
         const enc = new TextEncoder();
         const stdoutFile = new File([]);
@@ -63,7 +63,7 @@ export const init: LanguageAdapterInitSatisfies<Ctx> = async (code, { wasmFolder
         ];
         const args = ["qjs.wasm", "--shim-dir", "/shims", "/main.js"];
         const systemInterface = new WASI(args, [], fds);
-        const wasmUrl = `${wasmFolderPath}/qjs.wasm`;
+        const wasmUrl = `${rootFolderPath}/wasm/qjs.wasm`;
         const res = await fetch(wasmUrl);
         const { instance } = await WebAssembly.instantiateStreaming(res, {
             wasi_snapshot_preview1: systemInterface.wasiImport,
@@ -99,7 +99,7 @@ export const run: LanguageAdapterRunSatisfies<Ctx> = async (ctx, stdin) => {
         // いずれにせよREメッセージを返さなきゃいけないので、そうする
         return {
             status: "RE",
-            message: `${String(error instanceof Error ? error.message : JSON.stringify(error))}\n\n[stderr]\n${dec.decode(stderrFile.data)}\n\n[stdout]\n${dec.decode(stdoutFile.data)}`,
+            message: dec.decode(stderrFile.data) || (error instanceof Error ? error.message : JSON.stringify(error)),
         };
     }
 };
