@@ -24,6 +24,14 @@ export default defineConfig({
             content_security_policy: {
                 extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self' ws:;",
             },
+            // MV3形式で書く。MV2ビルドではWXTが文字列配列へ変換する。
+            // resourcesは modules/download-public-assets.ts の relativeDest と対応する。
+            web_accessible_resources: [
+                {
+                    matches: ["https://atcoder.jp/*"],
+                    resources: ["/wasm/qjs.wasm"],
+                },
+            ],
             browser_specific_settings: {
                 gecko: {
                     id: "alcove@axtech.dev",
