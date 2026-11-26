@@ -34,4 +34,7 @@ export default defineConfig({
             },
         };
     },
+    zip: {
+        excludeSources: [".build_cache"],
+    },
 });
