@@ -41,3 +41,13 @@ Judgeコードのstdinに与えられる可能性のある最も短い文字列�
 Judgeコードは、これらの入力から「判定対象のSolveの出力が合っているか」を判定し、その結果をstdoutに出力します。
 判定結果の報告は原則として`AC`か`WA`を文字通りstdoutに出力することで行います。
 ただし、実際は「**先頭末尾の空白改行文字をtrimしたあとの文字列が文字通り`AC`ならAC、そうでなければWA**」として扱われます。
+
+## Dev: 言語追加で書くべきもの
+
+- Language Adapter Module (`src/utils/language-adapters/<language>/mod.ts`)
+- `src/utils/language-adapters/protocol.ts` (言語名を足す)
+- `src/utils/code-executor/worker.ts` (getModuleに載せる)
+- `src/utils/website-adapters/atcoder/mod.ts` (`languageSelectElementSearchQuery`)
+- `src/components/App.tsx` (一時的, `LANGUAGES`に書く)
+
+他にもあるかも

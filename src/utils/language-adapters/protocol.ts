@@ -1,2 +1,3 @@
-export type SupportedLanguages = "plaintext" | "brainfuck";
-// ↑あとでtypescriptとかを足す
+const supportedLanguages = ["plaintext", "brainfuck"] as const;
+
+export type SupportedLanguages = (typeof supportedLanguages)[number];
