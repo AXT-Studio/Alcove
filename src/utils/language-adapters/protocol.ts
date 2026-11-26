@@ -1,2 +1,2 @@
-export type SupportedLanguages = "plaintext";
+export type SupportedLanguages = "plaintext" | "brainfuck";
 // ↑あとでtypescriptとかを足す

@@ -12,6 +12,7 @@ import type {
 import type { SupportedLanguages } from "../language-adapters/protocol";
 
 import * as plaintext from "@/utils/language-adapters/plaintext/mod";
+import * as brainfuck from "@/utils/language-adapters/brainfuck/mod";
 
 // ----------------------------------------------------------------
 // Language Adapters Moduleの選択
@@ -25,7 +26,12 @@ let run: LanguageAdapterRunSatisfies<unknown> | null = null;
 
 /** 使用言語を選択 */
 const getModule = (language: SupportedLanguages) => {
-    return plaintext;
+    switch (language) {
+        case "brainfuck":
+            return brainfuck;
+        default:
+            return plaintext;
+    }
 };
 
 // ----------------------------------------------------------------
