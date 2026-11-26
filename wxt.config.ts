@@ -1,11 +1,15 @@
 import preact from "@preact/preset-vite";
 import { defineConfig } from "wxt";
+import { buildQjsShimsPlugin } from "./plugins/buildQjsShimsPlugin";
 
 export default defineConfig({
     srcDir: "src",
     outDir: "dist",
     vite: () => ({
-        plugins: [preact()],
+        plugins: [preact(), buildQjsShimsPlugin()],
+        worker: {
+            plugins: () => [buildQjsShimsPlugin()],
+        },
     }),
     webExt: {
         startUrls: ["https://atcoder.jp/contests/abc388/tasks/abc388_a"],

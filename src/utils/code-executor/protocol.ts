@@ -34,6 +34,7 @@ export type PrepareMessageData = MessageData<
     {
         language: SupportedLanguages;
         code: string;
+        wasmFolderPath: string;
     }
 >;
 export type ReadyMessageData = MessageData<"ready", { status: "ok" } | { status: "CE"; message: string }>;
@@ -51,6 +52,9 @@ export type ReportMessageData = MessageData<"report", MessagesCommonPayloadRetur
 
 export type LanguageAdapterInitSatisfies<Ctx> = (
     code: string,
+    options: {
+        wasmFolderPath: string;
+    },
 ) => Promise<{ status: "ok"; ctx: Ctx } | { status: "CE"; message: string }>;
 
 export type LanguageAdapterRunSatisfies<Ctx> = (

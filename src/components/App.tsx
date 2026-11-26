@@ -3,6 +3,7 @@ import "./style.css";
 import { useId, useRef, useState } from "preact/hooks";
 import type { WebsiteAdapterModule } from "@/utils/website-adapters/common/type";
 import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
+import { supportedLanguages } from "@/utils/language-adapters/protocol";
 import { runSingleTest } from "@/utils/test-runner/mod";
 
 const ROLES = ["gen", "sol", "ref", "jdg"] as const;
@@ -15,7 +16,7 @@ const ROLE_LEGEND: Record<Role, string> = {
     jdg: "jdg（正誤を判定するコード）",
 };
 
-const LANGUAGES = ["plaintext", "brainfuck"] as const satisfies readonly SupportedLanguages[];
+const LANGUAGES = supportedLanguages;
 
 type RoleFields = {
     code: string;
