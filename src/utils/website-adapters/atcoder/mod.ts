@@ -48,10 +48,10 @@ const getSamples: WebsiteAdapterModule["getSamples"] = async (document) => {
 };
 
 const languageSelectElementSearchQuery: Record<SupportedLanguages, RegExp> = {
-    plaintext: /Text \(cat 9.4\)/g,
-    brainfuck: /Brainfuck \(Tritium 1.2.73\)/g,
-    javascript: /JavaScript \(Bun 1.2.21\)/g,
-    typescript: /TypeScript 5.9 \(tsc 5.9.2 \(Bun 1.2.21\)\)/g,
+    plaintext: /Text \(cat 9.4\)/,
+    brainfuck: /Brainfuck \(Tritium 1.2.73\)/,
+    javascript: /JavaScript \(Bun 1.2.21\)/,
+    typescript: /TypeScript 5.9 \(tsc 5.9.2 \(Bun 1.2.21\)\)/,
 };
 
 /** コードの提出、あるいはその準備を行います。成功したらtrue、失敗したらfalseで解決します */

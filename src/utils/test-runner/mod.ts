@@ -28,7 +28,7 @@ type TestRunnerResult = (
       }
 ) & {
     time: { gen: number; sol: number; ref: number; jdg: number };
-    output: { gen: string; sol: string; ref: string; jdg: string };
+    stdout: { gen?: string; sol?: string; ref?: string; jdg?: string };
 };
 
 // ----------------------------------------------------------------
@@ -76,7 +76,7 @@ export const runSingleTest = async (
             detail: `Gen ${genResult.status}`,
             message: genResult.message,
             time: { gen: genResult.time, sol: NaN, ref: NaN, jdg: NaN },
-            output: { gen: genResult.message, sol: "", ref: "", jdg: "" },
+            stdout: {},
         };
     }
     // sol, refへの入力を生成
@@ -89,7 +89,7 @@ export const runSingleTest = async (
             detail: `Sol ${solResult.status}`,
             message: solResult.message,
             time: { gen: genResult.time, sol: solResult.time, ref: NaN, jdg: NaN },
-            output: { gen: genResult.stdout, sol: solResult.message, ref: "", jdg: "" },
+            stdout: { gen: genResult.stdout },
         };
     }
     // 3. refコードを実行して比較用出力を得る
@@ -100,7 +100,7 @@ export const runSingleTest = async (
             detail: `Ref ${refResult.status}`,
             message: refResult.message,
             time: { gen: genResult.time, sol: solResult.time, ref: refResult.time, jdg: NaN },
-            output: { gen: genResult.stdout, sol: solResult.stdout, ref: refResult.message, jdg: "" },
+            stdout: { gen: genResult.stdout, sol: solResult.stdout },
         };
     }
     // jdgへの入力を生成
@@ -119,7 +119,7 @@ export const runSingleTest = async (
             detail: `Jdg ${jdgResult.status}`,
             message: jdgResult.message,
             time: { gen: genResult.time, sol: solResult.time, ref: refResult.time, jdg: jdgResult.time },
-            output: { gen: genResult.stdout, sol: solResult.stdout, ref: refResult.stdout, jdg: jdgResult.message },
+            stdout: { gen: genResult.stdout, sol: solResult.stdout, ref: refResult.stdout },
         };
     }
     const isAC = jdgResult.stdout.trim() === "AC";
@@ -128,14 +128,14 @@ export const runSingleTest = async (
             status: "WA",
             detail: "Jdg WA",
             time: { gen: genResult.time, sol: solResult.time, ref: refResult.time, jdg: jdgResult.time },
-            output: { gen: genResult.stdout, sol: solResult.stdout, ref: refResult.stdout, jdg: jdgResult.stdout },
+            stdout: { gen: genResult.stdout, sol: solResult.stdout, ref: refResult.stdout, jdg: jdgResult.stdout },
         };
     }
     return {
         status: "AC",
         detail: "Jdg AC",
         time: { gen: genResult.time, sol: solResult.time, ref: refResult.time, jdg: jdgResult.time },
-        output: { gen: genResult.stdout, sol: solResult.stdout, ref: refResult.stdout, jdg: jdgResult.stdout },
+        stdout: { gen: genResult.stdout, sol: solResult.stdout, ref: refResult.stdout, jdg: jdgResult.stdout },
     };
 };
 
