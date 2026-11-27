@@ -103,12 +103,3 @@ export const run: LanguageAdapterRunSatisfies<Ctx> = async (ctx, stdin) => {
         };
     }
 };
-
-// テンプレートコード生成: Input
-export const getInputTemplate = (_siteId: string, _problemId: string, _url: string): string => ``;
-
-// テンプレートコード生成: Solve
-export const getSolveTemplate = (_siteId: string, _problemId: string, _url: string): string => ``;
-
-// テンプレートコード生成: Input
-export const getJudgeTemplate = (_siteId: string, _problemId: string, _url: string): string => `AC`;

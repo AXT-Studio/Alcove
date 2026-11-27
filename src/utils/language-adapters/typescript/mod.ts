@@ -57,12 +57,3 @@ export const init: LanguageAdapterInitSatisfies<Ctx> = async (code, { rootFolder
 
 // 実行
 export const run: LanguageAdapterRunSatisfies<Ctx> = javascript.run;
-
-// テンプレートコード生成: Input
-export const getInputTemplate = (_siteId: string, _problemId: string, _url: string): string => ``;
-
-// テンプレートコード生成: Solve
-export const getSolveTemplate = (_siteId: string, _problemId: string, _url: string): string => ``;
-
-// テンプレートコード生成: Input
-export const getJudgeTemplate = (_siteId: string, _problemId: string, _url: string): string => `AC`;
