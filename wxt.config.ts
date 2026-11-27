@@ -8,7 +8,39 @@ export default defineConfig({
     vite: () => ({
         plugins: [preact(), buildQjsShimsPlugin()],
         worker: {
-            plugins: () => [buildQjsShimsPlugin()],
+            plugins: () => [
+                buildQjsShimsPlugin(),
+                // ↓ Hint: これを書かないとtsrsのwasmをJSバンドルして13MBくらいのくそでかBase64付きjsファイルが誕生してfirefoxのaddon-linterに弾かれるので、強引に消す
+                {
+                    name: "strip-tsrs-default-wasm-url",
+                    enforce: "pre",
+                    transform(code, id) {
+                        if (!id.includes("@tsrs/wasm")) return;
+                        return code.replace(/new URL\(["']\.\/tsrs\.wasm["'],\s*import\.meta\.url\)/g, "undefined");
+                    },
+                },
+            ],
+            // ↓ Hint: formatをesに変えて, rolldownOptionsで以下のように指定すると3MBを上限目安にしてバンドルをうまいことやってくれる
+            format: "es",
+            rolldownOptions: {
+                output: {
+                    codeSplitting: {
+                        groups: [
+                            {
+                                name: "ts-lib",
+                                test: /monaco-editor.*typescript[\\/]lib[\\/]lib/,
+                                priority: 20,
+                            },
+                            {
+                                name: "vendor",
+                                test: /node_modules/,
+                                maxSize: 3_000_000,
+                                priority: 10,
+                            },
+                        ],
+                    },
+                },
+            },
         },
     }),
     webExt: {
