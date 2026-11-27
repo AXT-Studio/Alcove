@@ -48,5 +48,3 @@ Judgeコードは、これらの入力から「判定対象のSolveの出力が�
 - `src/utils/language-adapters/protocol.ts` (言語名を足す)
 - `src/utils/code-executor/worker.ts` (getModuleに載せる)
 - `src/utils/website-adapters/atcoder/mod.ts` (`languageSelectElementSearchQuery`)
-
-他にもあるかも
