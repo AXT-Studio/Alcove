@@ -73,6 +73,7 @@ const tryPrepareSubmit: WebsiteAdapterModule["tryPrepareSubmit"] = async (
         );
         if (searchResult.length === 0) throw Error("[AXT Alcove] This language is not supported in this site.");
         searchResult[0]!.selected = true;
+        languageSelectElement.dispatchEvent(new Event("change", { bubbles: true }));
         // 貼り付け
         if (!document.querySelector("#sourceCode")) throw Error("[AXT Alcove] #sourceCode element not found");
         const sourceCodeElement = document.querySelector("#sourceCode") as HTMLElement;
