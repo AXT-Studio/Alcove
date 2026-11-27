@@ -4,10 +4,13 @@
 
 import { executeCode } from "@/utils/code-executor/mod";
 import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
+import BUILTIN_JUDGE_TS_CODE from "@/utils/language-templates/typescript/judge.ts?raw";
 
 // ----------------------------------------------------------------
-// テスト結果オブジェクトの型
+// 型
 // ----------------------------------------------------------------
+
+type TestStep = { code: string; language: SupportedLanguages; timeLimit: number };
 
 type TestRunnerResult = (
     | {
@@ -31,13 +34,18 @@ type TestRunnerResult = (
 // ----------------------------------------------------------------
 
 /** refを実行したくない場合 (Plaintextで空文字列を吐き出すのが最も軽いのでそれで代替) */
-export const TEST_REF_NONE = {
+export const TEST_REF_NONE: TestStep = {
     code: "",
     language: "plaintext",
     timeLimit: 1000,
 };
 
 /** jdgでビルトインのトークン一致比較ジャッジを使いたい場合 */
+export const TEST_JDG_BUILTIN: TestStep = {
+    code: BUILTIN_JUDGE_TS_CODE,
+    language: "typescript",
+    timeLimit: 1000,
+};
 
 // ----------------------------------------------------------------
 // テスト実行関数
@@ -53,10 +61,10 @@ export const TEST_REF_NONE = {
  * @returns - Promiseで、テスト結果で解決します。WAの場合testcaseにWAと判定された入力が、CE/RE/TLEとなった場合その実行のメッセージが与えられます
  */
 export const runSingleTest = async (
-    gen: { code: string; language: SupportedLanguages; timeLimit: number },
-    sol: { code: string; language: SupportedLanguages; timeLimit: number },
-    ref: { code: string; language: SupportedLanguages; timeLimit: number },
-    jdg: { code: string; language: SupportedLanguages; timeLimit: number },
+    gen: TestStep,
+    sol: TestStep,
+    ref: TestStep,
+    jdg: TestStep,
 ): Promise<TestRunnerResult> => {
     // 1. genコードを実行して入力を得る
     const genResult = await executeCode(gen.language, gen.code, "", gen.timeLimit);
@@ -135,10 +143,10 @@ export const runSingleTest = async (
  * @returns - Promiseで、テスト結果で解決します。overallStatusが総合結果で、resultsに各回の結果が格納されます (resultsの長さが実行回数)
  */
 export const runRepetitionTest = async (
-    gen: { code: string; language: SupportedLanguages; timeLimit: number },
-    sol: { code: string; language: SupportedLanguages; timeLimit: number },
-    ref: { code: string; language: SupportedLanguages; timeLimit: number },
-    jdg: { code: string; language: SupportedLanguages; timeLimit: number },
+    gen: TestStep,
+    sol: TestStep,
+    ref: TestStep,
+    jdg: TestStep,
     options: {
         maxCount: number;
         signal?: AbortSignal;
