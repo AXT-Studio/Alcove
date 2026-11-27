@@ -9,77 +9,87 @@ import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
 // ストレージに入れる値の型
 // ----------------------------------------------------------------
 
-/** 問題ごとのユーザーコード。`local:user-codes:{siteId}:{problemId}` */
-type StorageUserCodeItem = Map<
-    string,
-    { name: string; kind: "solve" | "input" | "judge"; code: string; language: SupportedLanguages }
->;
-
-/**
- * 設定項目。
- * `sync:extensions-config:{key}`
- */
-type StorageExtensionsConfigItems = {
-    defaultLanguage: SupportedLanguages;
+type ProblemStorageItem = {
+    userCodes: Map<
+        string,
+        { name: string; kind: "Solve" | "Input" | "Judge"; code: string; language: SupportedLanguages }
+    >;
+    manualTestcase: {
+        input: string;
+        expected: string;
+    };
 };
 
-/**
- * 設定項目のデフォルト
- */
-const configDefault: StorageExtensionsConfigItems = {
-    defaultLanguage: "plaintext",
+type GlobalStorageItem = {
+    config: {
+        defaultLanguage: SupportedLanguages;
+    };
 };
 
 // ----------------------------------------------------------------
-// 読み書きメソッド
+// クラス
 // ----------------------------------------------------------------
 
 /**
- * 指定されたサイト・問題のユーザーコードをすべて取得します。
+ * (siteId, problemId)の組ごとに持つアイテムのストレージアクセスクラス
  */
-const getUserCode = async (siteId: string, problemId: string): Promise<StorageUserCodeItem> => {
-    // storageの当該keyを見て、なければ空のMapを返せばOK
-    const getResult = await storage.getItem<StorageUserCodeItem>(`local:user-codes:${siteId}:${problemId}`);
-    if (getResult == null) {
-        return new Map() as StorageUserCodeItem;
-    } else {
-        return getResult;
+export class ProblemStorage {
+    #siteId: string;
+    #problemId: string;
+
+    constructor(siteId: string, problemId: string) {
+        this.#siteId = siteId;
+        this.#problemId = problemId;
     }
-};
 
-/**
- * 指定されたサイト・問題のユーザーコードの保存状態を与えたもので上書きします。
- */
-const setUserCode = async (siteId: string, problemId: string, userCodes: StorageUserCodeItem): Promise<void> => {
-    await storage.setItem<StorageUserCodeItem>(`local:user-codes:${siteId}:${problemId}`, userCodes);
-};
-
-/**
- * 指定された設定項目の値を取得します。
- */
-const getConfig = async <P extends keyof StorageExtensionsConfigItems>(
-    prop: P,
-): Promise<StorageExtensionsConfigItems[P]> => {
-    const getResult = await storage.getItem<StorageExtensionsConfigItems[P]>(`sync:extensions-config:${prop}`);
-    if (getResult == null) {
-        return configDefault[prop];
-    } else {
-        return getResult;
+    async getItem<K extends keyof ProblemStorageItem>(key: K): Promise<ProblemStorageItem[K] | undefined> {
+        const res = await storage.getItem<ProblemStorageItem[K]>(`local:${this.#siteId}:${this.#problemId}:${key}`);
+        if (res == null) return undefined;
+        return res;
     }
-};
+
+    async setItem<K extends keyof ProblemStorageItem>(key: K, value: ProblemStorageItem[K]): Promise<void> {
+        await storage.setItem<ProblemStorageItem[K]>(`local:${this.#siteId}:${this.#problemId}:${key}`, value);
+    }
+
+    async upsertItem<K extends keyof ProblemStorageItem>(
+        key: K,
+        ifNotExist: ProblemStorageItem[K],
+    ): Promise<ProblemStorageItem[K] | undefined> {
+        const res = await storage.getItem<ProblemStorageItem[K]>(`local:${this.#siteId}:${this.#problemId}:${key}`);
+        if (res == null) {
+            await storage.setItem<ProblemStorageItem[K]>(`local:${this.#siteId}:${this.#problemId}:${key}`, ifNotExist);
+            return ifNotExist;
+        }
+        return res;
+    }
+}
 
 /**
- * 指定された設定項目の値を設定します。
+ * 拡張機能で1つ持つアイテム(主にグローバル設定)のストレージアクセスクラス
  */
-const setConfig = async <P extends keyof StorageExtensionsConfigItems>(
-    prop: P,
-    value: StorageExtensionsConfigItems[P],
-): Promise<void> => {
-    await storage.setItem<StorageExtensionsConfigItems[P]>(`sync:extensions-config:${prop}`, value);
-};
+export class GlobalStorage {
+    constructor() {}
 
-// ----------------------------------------------------------------
-// ESM Export
-// ----------------------------------------------------------------
+    async getItem<K extends keyof GlobalStorageItem>(key: K): Promise<GlobalStorageItem[K] | undefined> {
+        const res = await storage.getItem<GlobalStorageItem[K]>(`sync:global-storage:${key}`);
+        if (res == null) return undefined;
+        return res;
+    }
 
-export { getUserCode, setUserCode, getConfig, setConfig };
+    async setItem<K extends keyof GlobalStorageItem>(key: K, value: GlobalStorageItem[K]): Promise<void> {
+        await storage.setItem<GlobalStorageItem[K]>(`sync:global-storage:${key}`, value);
+    }
+
+    async upsertItem<K extends keyof GlobalStorageItem>(
+        key: K,
+        ifNotExist: GlobalStorageItem[K],
+    ): Promise<GlobalStorageItem[K] | undefined> {
+        const res = await storage.getItem<GlobalStorageItem[K]>(`sync:global-storage:${key}`);
+        if (res == null) {
+            await storage.setItem<GlobalStorageItem[K]>(`sync:global-storage:${key}`, ifNotExist);
+            return ifNotExist;
+        }
+        return res;
+    }
+}
