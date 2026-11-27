@@ -39,14 +39,14 @@ type TestRunnerResult = (
 export const TEST_REF_NONE: TestStep = {
     code: "",
     language: "plaintext",
-    timeLimit: 1000,
+    timeLimit: 2000,
 };
 
 /** jdgでビルトインのトークン一致比較ジャッジを使いたい場合 */
 export const TEST_JDG_BUILTIN: TestStep = {
     code: BUILTIN_JUDGE_TS_CODE,
     language: "typescript",
-    timeLimit: 1000,
+    timeLimit: 2000,
 };
 
 // ----------------------------------------------------------------
