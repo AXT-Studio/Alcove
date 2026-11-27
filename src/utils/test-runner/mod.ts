@@ -20,14 +20,16 @@ type TestRunnerResult = (
     | {
           status: "WA";
           detail: "Jdg WA";
-          testcase: string;
       }
     | {
           status: "CE" | "RE" | "TLE";
           detail: `${"Gen" | "Sol" | "Ref" | "Jdg"} ${"CE" | "RE" | "TLE"}`;
           message: string;
       }
-) & { time: { gen: number; sol: number; ref: number; jdg: number } };
+) & {
+    time: { gen: number; sol: number; ref: number; jdg: number };
+    output: { gen: string; sol: string; ref: string; jdg: string };
+};
 
 // ----------------------------------------------------------------
 // 特殊なテストで使う値
@@ -74,6 +76,7 @@ export const runSingleTest = async (
             detail: `Gen ${genResult.status}`,
             message: genResult.message,
             time: { gen: genResult.time, sol: NaN, ref: NaN, jdg: NaN },
+            output: { gen: genResult.message, sol: "", ref: "", jdg: "" },
         };
     }
     // sol, refへの入力を生成
@@ -86,6 +89,7 @@ export const runSingleTest = async (
             detail: `Sol ${solResult.status}`,
             message: solResult.message,
             time: { gen: genResult.time, sol: solResult.time, ref: NaN, jdg: NaN },
+            output: { gen: genResult.stdout, sol: solResult.message, ref: "", jdg: "" },
         };
     }
     // 3. refコードを実行して比較用出力を得る
@@ -96,6 +100,7 @@ export const runSingleTest = async (
             detail: `Ref ${refResult.status}`,
             message: refResult.message,
             time: { gen: genResult.time, sol: solResult.time, ref: refResult.time, jdg: NaN },
+            output: { gen: genResult.stdout, sol: solResult.stdout, ref: refResult.message, jdg: "" },
         };
     }
     // jdgへの入力を生成
@@ -114,6 +119,7 @@ export const runSingleTest = async (
             detail: `Jdg ${jdgResult.status}`,
             message: jdgResult.message,
             time: { gen: genResult.time, sol: solResult.time, ref: refResult.time, jdg: jdgResult.time },
+            output: { gen: genResult.stdout, sol: solResult.stdout, ref: refResult.stdout, jdg: jdgResult.message },
         };
     }
     const isAC = jdgResult.stdout.trim() === "AC";
@@ -121,14 +127,15 @@ export const runSingleTest = async (
         return {
             status: "WA",
             detail: "Jdg WA",
-            testcase: solve_stdin,
             time: { gen: genResult.time, sol: solResult.time, ref: refResult.time, jdg: jdgResult.time },
+            output: { gen: genResult.stdout, sol: solResult.stdout, ref: refResult.stdout, jdg: jdgResult.stdout },
         };
     }
     return {
         status: "AC",
         detail: "Jdg AC",
         time: { gen: genResult.time, sol: solResult.time, ref: refResult.time, jdg: jdgResult.time },
+        output: { gen: genResult.stdout, sol: solResult.stdout, ref: refResult.stdout, jdg: jdgResult.stdout },
     };
 };
 
@@ -159,7 +166,7 @@ export const runRepetitionTest = async (
     const results: TestRunnerResult[] = [];
     // signal.abortされるかmaxCountに到達するかAC以外になるかするまで繰り返す
     for (let i = 0; i < options.maxCount; i++) {
-        options.onProgress?.(0, options.maxCount);
+        options.onProgress?.(i, options.maxCount);
         const result = await runSingleTest(gen, sol, ref, jdg);
         results.push(result);
         if (result.status !== "AC") break;

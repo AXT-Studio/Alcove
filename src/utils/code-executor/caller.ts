@@ -84,6 +84,8 @@ export const callWorkerAndExecute = async (
     // 先に来る方を受ける
     const winner = await Promise.race([knockoutPromise, finishedDataPromise]);
     const executionTime = Math.round(performance.now() - startTimestamp);
+    // ここでterminateしてOK
+    worker.terminate();
     // fnishedがTLEだった場合はTLEで返却
     if (winner === "TLE") {
         return {

@@ -10,10 +10,10 @@ import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
 // ----------------------------------------------------------------
 
 type ProblemStorageItem = {
-    userCodes: Map<
-        string,
-        { name: string; kind: "Solve" | "Input" | "Judge"; code: string; language: SupportedLanguages }
-    >;
+    userCodes: [
+        uuid: string,
+        data: { name: string; kind: "Solve" | "Input" | "Judge"; code: string; language: SupportedLanguages },
+    ][];
     manualTestcase: {
         input: string;
         expected: string;
