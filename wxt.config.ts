@@ -33,7 +33,7 @@ export default defineConfig({
             web_accessible_resources: [
                 {
                     matches: ["https://atcoder.jp/*"],
-                    resources: ["/wasm/qjs.wasm"],
+                    resources: ["/wasm/qjs.wasm", "monaco.html"],
                 },
             ],
             browser_specific_settings: {

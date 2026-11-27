@@ -1,4 +1,12 @@
 import "./style.css";
 import type { WebsiteAdapterModule } from "@/utils/website-adapters/common/type";
 
-export const App = (props: { adapter: WebsiteAdapterModule }) => <div id="axt-alcove-app"></div>;
+import { Monaco } from "./Monaco";
+
+export const App = (_props: { adapter: WebsiteAdapterModule }) => {
+    return (
+        <div id="axt-alcove-app">
+            <Monaco />
+        </div>
+    );
+};
