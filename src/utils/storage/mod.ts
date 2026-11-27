@@ -18,6 +18,9 @@ type ProblemStorageItem = {
         input: string;
         expected: string;
     };
+    currentTab: "sample" | "custom" | "manual"; // <- 今下部のタブがどれか
+    currentEditCode: string; // <- エディタで今開いているコードのUUID
+    currentSubmitTargetCode: string; // <- 提出ボタン横の提出対象として今選択しているSolveコードのUUID
 };
 
 type GlobalStorageItem = {
