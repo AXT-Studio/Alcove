@@ -1,0 +1,186 @@
+import * as monaco from "monaco-editor";
+import editorWorker from "monaco-editor/editor/editor.worker.js?worker";
+import tsWorker from "monaco-editor/languages/features/typescript/ts.worker.js?worker";
+import envDTs from "@/utils/language-adapters/typescript/env.d.ts?raw";
+import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
+import { isMonacoHostMessage } from "@/components/monacoProtocol";
+import { ensureBrainfuckLanguage } from "./brainfuck";
+
+self.MonacoEnvironment = {
+    getWorker(_workerId, label) {
+        if (label === "typescript" || label === "javascript") return new tsWorker();
+        return new editorWorker();
+    },
+};
+
+const fileExtension: Record<SupportedLanguages, string> = {
+    typescript: "ts",
+    javascript: "js",
+    plaintext: "txt",
+    brainfuck: "bf",
+};
+
+const parentOrigin = (() => {
+    if (!document.referrer) return "*";
+    try {
+        return new URL(document.referrer).origin;
+    } catch {
+        return "*";
+    }
+})();
+
+function postToHost(
+    message:
+        | { type: "alcove:monaco:ready" }
+        | { type: "alcove:monaco:pointerdown" }
+        | { type: "alcove:monaco:change"; fileId: string; value: string },
+) {
+    window.parent.postMessage(message, parentOrigin);
+}
+
+const typescriptOptions = {
+    ...monaco.typescript.typescriptDefaults.getCompilerOptions(),
+    target: monaco.typescript.ScriptTarget.ESNext,
+    module: monaco.typescript.ModuleKind.ESNext,
+    moduleResolution: monaco.typescript.ModuleResolutionKind.NodeJs,
+    lib: ["esnext"],
+    strict: true,
+    noEmit: true,
+};
+const javascriptOptions = {
+    target: monaco.typescript.ScriptTarget.ESNext,
+    module: monaco.typescript.ModuleKind.ESNext,
+    moduleResolution: monaco.typescript.ModuleResolutionKind.NodeJs,
+    lib: ["esnext"],
+    strict: false,
+    strictNullChecks: false,
+    allowJs: true,
+    checkJs: true,
+    noEmit: true,
+};
+// モデルURIが .ts / .js でも、in-memory モデルを言語サービスが拒否しないように既定のフラグを残す。
+Object.assign(typescriptOptions, { allowNonTsExtensions: true });
+Object.assign(javascriptOptions, { allowNonTsExtensions: true });
+monaco.typescript.typescriptDefaults.setCompilerOptions(typescriptOptions);
+monaco.typescript.javascriptDefaults.setCompilerOptions(javascriptOptions);
+monaco.typescript.typescriptDefaults.setDiagnosticsOptions({
+    ...monaco.typescript.typescriptDefaults.getDiagnosticsOptions(),
+    noSemanticValidation: false,
+    noSyntaxValidation: false,
+});
+monaco.typescript.javascriptDefaults.setDiagnosticsOptions({
+    ...monaco.typescript.javascriptDefaults.getDiagnosticsOptions(),
+    noSemanticValidation: false,
+    noSyntaxValidation: false,
+});
+monaco.typescript.typescriptDefaults.addExtraLib(envDTs, "file:///alcove/env.d.ts");
+monaco.typescript.javascriptDefaults.addExtraLib(envDTs, "file:///alcove/env.d.ts");
+monaco.typescript.typescriptDefaults.setEagerModelSync(true);
+monaco.typescript.javascriptDefaults.setEagerModelSync(true);
+
+ensureBrainfuckLanguage();
+
+const schemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const theme = () => (schemeQuery.matches ? "vs-dark" : "vs");
+const motionOptions = () => ({
+    smoothScrolling: !motionQuery.matches,
+    cursorSmoothCaretAnimation: motionQuery.matches ? ("off" as const) : ("on" as const),
+    cursorBlinking: motionQuery.matches ? ("solid" as const) : ("smooth" as const),
+});
+
+const container = document.getElementById("editor");
+if (!container) throw new Error("editor container missing");
+
+const editor = monaco.editor.create(container, {
+    value: "",
+    language: "plaintext",
+    theme: theme(),
+    automaticLayout: true,
+    minimap: { enabled: false },
+    fontFamily: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace',
+    lineHeight: 0,
+    tabSize: 4,
+    scrollBeyondLastLine: false,
+    padding: { top: 8, bottom: 8 },
+    renderLineHighlight: "line",
+    overviewRulerLanes: 0,
+    hideCursorInOverviewRuler: true,
+    stickyScroll: { enabled: false },
+    fixedOverflowWidgets: true,
+    wordWrap: "off",
+    ariaLabel: "Code",
+    ...motionOptions(),
+});
+
+schemeQuery.addEventListener("change", () => {
+    monaco.editor.setTheme(theme());
+});
+motionQuery.addEventListener("change", () => {
+    editor.updateOptions(motionOptions());
+});
+
+let applying = false;
+let currentFileId = "";
+
+function openDocument(fileId: string, value: string, language: SupportedLanguages) {
+    const uri = monaco.Uri.parse(`file:///alcove/${fileId}.${fileExtension[language]}`);
+    const current = editor.getModel();
+    if (
+        current &&
+        !current.isDisposed() &&
+        currentFileId === fileId &&
+        current.uri.toString() === uri.toString() &&
+        current.getLanguageId() === language &&
+        current.getValue() === value
+    ) {
+        return;
+    }
+    applying = true;
+    try {
+        let next = monaco.editor.getModel(uri);
+        if (!next || next.isDisposed()) next = monaco.editor.createModel(value, language, uri);
+        else if (next.getValue() !== value) next.setValue(value);
+        if (next.getLanguageId() !== language) monaco.editor.setModelLanguage(next, language);
+        const attached = editor.getModel();
+        if (attached !== next) editor.setModel(next);
+        // 前のモデルは、エディタから外れたあとで捨てる。付けたまま dispose すると表示が空になる。
+        if (attached && attached !== next && !attached.isDisposed()) attached.dispose();
+        currentFileId = fileId;
+    } finally {
+        // setModel の内容変更通知が同期で終わらないことがある。フラグを先に下ろすと、
+        // 空の値が今のファイルの編集として親へ返り、開いたコードが消える。
+        setTimeout(() => {
+            applying = false;
+        }, 0);
+    }
+}
+
+editor.onDidChangeModelContent(() => {
+    if (applying || !currentFileId) return;
+    postToHost({ type: "alcove:monaco:change", fileId: currentFileId, value: editor.getValue() });
+});
+
+window.addEventListener("message", (event) => {
+    if (event.source !== window.parent) return;
+    if (parentOrigin !== "*" && event.origin !== parentOrigin) return;
+    if (!isMonacoHostMessage(event.data)) return;
+    if (event.data.type === "alcove:monaco:options") {
+        editor.updateOptions({
+            fontSize: event.data.fontSize,
+            wordWrap: event.data.wordWrap ? "on" : "off",
+        });
+        return;
+    }
+    openDocument(event.data.fileId, event.data.value, event.data.language);
+});
+
+window.addEventListener(
+    "pointerdown",
+    () => {
+        postToHost({ type: "alcove:monaco:pointerdown" });
+    },
+    true,
+);
+
+postToHost({ type: "alcove:monaco:ready" });

@@ -17,25 +17,41 @@ const SHIM_ENTRIES = {
 const VIRTUAL_ID = "virtual:qjs-shims";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 
+const bundleShims = async (): Promise<Record<string, string>> => {
+    const next: Record<string, string> = {};
+    for (const [outPath, entryPath] of Object.entries(SHIM_ENTRIES)) {
+        const res = await esbuild.build({
+            entryPoints: [resolve(process.cwd(), entryPath)],
+            bundle: true,
+            format: "esm",
+            platform: "browser",
+            external: ["qjs:std", "qjs:os"],
+            write: false,
+        });
+        next[outPath] = res.outputFiles[0]!.text;
+    }
+    return next;
+};
+
 export function buildQjsShimsPlugin(): Plugin {
     let bundled: Record<string, string> = {};
 
     return {
         name: "build-qjs-shims",
         async buildStart() {
-            const next: Record<string, string> = {};
-            for (const [outPath, entryPath] of Object.entries(SHIM_ENTRIES)) {
-                const res = await esbuild.build({
-                    entryPoints: [resolve(process.cwd(), entryPath)],
-                    bundle: true,
-                    format: "esm",
-                    platform: "browser",
-                    external: ["qjs:std", "qjs:os"],
-                    write: false,
+            bundled = await bundleShims();
+        },
+        configureServer(server) {
+            server.watcher.on("change", (id) => {
+                if (!Object.values(SHIM_ENTRIES).some((entryPath) => id.endsWith(entryPath))) return;
+                void bundleShims().then((next) => {
+                    bundled = next;
+                    const module = server.moduleGraph.getModuleById(RESOLVED_ID);
+                    if (!module) return;
+                    server.moduleGraph.invalidateModule(module);
+                    server.ws.send({ type: "full-reload" });
                 });
-                next[outPath] = res.outputFiles[0]!.text;
-            }
-            bundled = next;
+            });
         },
         resolveId(id) {
             if (id === VIRTUAL_ID) return RESOLVED_ID;

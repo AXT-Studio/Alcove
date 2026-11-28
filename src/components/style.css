@@ -1,3 +1,1362 @@
+/* ==========================================================================
+   Alcove Panel — Technical Blueprint / Neo-Swiss / DevTool Minimalism
+   Monotone + oklch(hue = 281.44) accent + semantic verdict tokens.
+   All selectors are scoped to #axt-alcove-app, prefixed with alcove-*,
+   and sized in px so AtCoder's Bootstrap 3 (html { font-size: 10px })
+   cannot shrink or distort the panel.
+   ========================================================================== */
+
 #axt-alcove-app {
-    background-color: rebeccapurple;
+    /* Surfaces (aligned with Monaco vs #ffffff and vs-dark #1e1e1e) */
+    --bg: light-dark(oklch(0.996 0.001 281.44), oklch(0.185 0.004 281.44));
+    --chrome: light-dark(oklch(0.972 0.002 281.44), oklch(0.155 0.004 281.44));
+    --surface: light-dark(oklch(1 0 0), oklch(0.22 0.005 281.44));
+    --surface-hover: light-dark(oklch(0.952 0.004 281.44), oklch(0.27 0.007 281.44));
+    --surface-active: light-dark(oklch(0.925 0.006 281.44), oklch(0.31 0.008 281.44));
+    --readonly: light-dark(oklch(0.968 0.002 281.44), oklch(0.165 0.004 281.44));
+
+    /* Ink */
+    --fg: light-dark(oklch(0.17 0.005 281.44), oklch(0.945 0.004 281.44));
+    --muted: light-dark(oklch(0.46 0.008 281.44), oklch(0.68 0.008 281.44));
+
+    /* Hairlines & control borders */
+    --hairline: light-dark(oklch(0.89 0.004 281.44), oklch(0.275 0.006 281.44));
+    --line: light-dark(oklch(0.82 0.006 281.44), oklch(0.34 0.008 281.44));
+    --line-strong: light-dark(oklch(0.66 0.01 281.44), oklch(0.48 0.012 281.44));
+
+    /* Accent: oklch hue 281.44 */
+    --accent: light-dark(oklch(0.5 0.18 281.44), oklch(0.71 0.15 281.44));
+    --accent-hover: light-dark(oklch(0.44 0.19 281.44), oklch(0.76 0.14 281.44));
+    --accent-fg: light-dark(oklch(0.99 0.003 281.44), oklch(0.15 0.02 281.44));
+    --accent-soft: light-dark(oklch(0.945 0.028 281.44), oklch(0.25 0.045 281.44));
+    --accent-line: light-dark(oklch(0.74 0.09 281.44), oklch(0.48 0.09 281.44));
+    --selection-bg: light-dark(oklch(0.84 0.09 281.44), oklch(0.46 0.14 281.44));
+    --selection-fg: light-dark(oklch(0.16 0.01 281.44), oklch(0.98 0.004 281.44));
+
+    /* Semantic colors */
+    --danger: light-dark(oklch(0.5 0.17 24), oklch(0.73 0.15 24));
+    --danger-soft: light-dark(oklch(0.95 0.025 24), oklch(0.24 0.045 24));
+    --danger-line: light-dark(oklch(0.76 0.09 24), oklch(0.48 0.09 24));
+
+    --ac: light-dark(oklch(0.43 0.13 152), oklch(0.78 0.13 152));
+    --ac-soft: light-dark(oklch(0.95 0.03 152), oklch(0.23 0.04 152));
+    --ac-line: light-dark(oklch(0.75 0.08 152), oklch(0.44 0.08 152));
+
+    --wa: light-dark(oklch(0.5 0.17 24), oklch(0.75 0.14 24));
+    --wa-soft: light-dark(oklch(0.95 0.025 24), oklch(0.24 0.045 24));
+    --wa-line: light-dark(oklch(0.76 0.09 24), oklch(0.48 0.09 24));
+
+    --ce: light-dark(oklch(0.48 0.13 78), oklch(0.82 0.12 82));
+    --ce-soft: light-dark(oklch(0.955 0.03 82), oklch(0.24 0.04 82));
+    --ce-line: light-dark(oklch(0.76 0.08 80), oklch(0.48 0.08 82));
+
+    --re: light-dark(oklch(0.5 0.15 44), oklch(0.78 0.13 48));
+    --re-soft: light-dark(oklch(0.95 0.03 46), oklch(0.24 0.045 46));
+    --re-line: light-dark(oklch(0.76 0.08 46), oklch(0.48 0.08 48));
+
+    --tle: light-dark(oklch(0.44 0.11 240), oklch(0.78 0.1 238));
+    --tle-soft: light-dark(oklch(0.95 0.025 240), oklch(0.23 0.04 238));
+    --tle-line: light-dark(oklch(0.74 0.07 240), oklch(0.46 0.07 238));
+
+    --shadow: light-dark(0 10px 28px -6px oklch(0 0 0 / 0.14), 0 14px 36px -6px oklch(0 0 0 / 0.6));
+    --scrollbar-thumb: light-dark(oklch(0.72 0.006 281.44), oklch(0.38 0.008 281.44));
+    --scrollbar-track: transparent;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+    color-scheme: light dark;
+    accent-color: var(--accent);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--hairline);
+    border-block-start: 2px solid var(--accent);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    min-inline-size: 0;
+    overflow: hidden;
+}
+
+@supports not (color: light-dark(white, black)) {
+    #axt-alcove-app {
+        --bg: oklch(0.996 0.001 281.44);
+        --chrome: oklch(0.972 0.002 281.44);
+        --surface: oklch(1 0 0);
+        --surface-hover: oklch(0.952 0.004 281.44);
+        --surface-active: oklch(0.925 0.006 281.44);
+        --readonly: oklch(0.968 0.002 281.44);
+        --fg: oklch(0.17 0.005 281.44);
+        --muted: oklch(0.46 0.008 281.44);
+        --hairline: oklch(0.89 0.004 281.44);
+        --line: oklch(0.82 0.006 281.44);
+        --line-strong: oklch(0.66 0.01 281.44);
+        --accent: oklch(0.5 0.18 281.44);
+        --accent-hover: oklch(0.44 0.19 281.44);
+        --accent-fg: oklch(0.99 0.003 281.44);
+        --accent-soft: oklch(0.945 0.028 281.44);
+        --accent-line: oklch(0.74 0.09 281.44);
+        --selection-bg: oklch(0.84 0.09 281.44);
+        --selection-fg: oklch(0.16 0.01 281.44);
+        --danger: oklch(0.5 0.17 24);
+        --danger-soft: oklch(0.95 0.025 24);
+        --danger-line: oklch(0.76 0.09 24);
+        --ac: oklch(0.43 0.13 152);
+        --ac-soft: oklch(0.95 0.03 152);
+        --ac-line: oklch(0.75 0.08 152);
+        --wa: oklch(0.5 0.17 24);
+        --wa-soft: oklch(0.95 0.025 24);
+        --wa-line: oklch(0.76 0.09 24);
+        --ce: oklch(0.48 0.13 78);
+        --ce-soft: oklch(0.955 0.03 82);
+        --ce-line: oklch(0.76 0.08 80);
+        --re: oklch(0.5 0.15 44);
+        --re-soft: oklch(0.95 0.03 46);
+        --re-line: oklch(0.76 0.08 46);
+        --tle: oklch(0.44 0.11 240);
+        --tle-soft: oklch(0.95 0.025 240);
+        --tle-line: oklch(0.74 0.07 240);
+        --shadow: 0 10px 28px -6px oklch(0 0 0 / 0.14);
+        --scrollbar-thumb: oklch(0.72 0.006 281.44);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        #axt-alcove-app {
+            --bg: oklch(0.185 0.004 281.44);
+            --chrome: oklch(0.155 0.004 281.44);
+            --surface: oklch(0.22 0.005 281.44);
+            --surface-hover: oklch(0.27 0.007 281.44);
+            --surface-active: oklch(0.31 0.008 281.44);
+            --readonly: oklch(0.165 0.004 281.44);
+            --fg: oklch(0.945 0.004 281.44);
+            --muted: oklch(0.68 0.008 281.44);
+            --hairline: oklch(0.275 0.006 281.44);
+            --line: oklch(0.34 0.008 281.44);
+            --line-strong: oklch(0.48 0.012 281.44);
+            --accent: oklch(0.71 0.15 281.44);
+            --accent-hover: oklch(0.76 0.14 281.44);
+            --accent-fg: oklch(0.15 0.02 281.44);
+            --accent-soft: oklch(0.25 0.045 281.44);
+            --accent-line: oklch(0.48 0.09 281.44);
+            --selection-bg: oklch(0.46 0.14 281.44);
+            --selection-fg: oklch(0.98 0.004 281.44);
+            --danger: oklch(0.73 0.15 24);
+            --danger-soft: oklch(0.24 0.045 24);
+            --danger-line: oklch(0.48 0.09 24);
+            --ac: oklch(0.78 0.13 152);
+            --ac-soft: oklch(0.23 0.04 152);
+            --ac-line: oklch(0.44 0.08 152);
+            --wa: oklch(0.75 0.14 24);
+            --wa-soft: oklch(0.24 0.045 24);
+            --wa-line: oklch(0.48 0.09 24);
+            --ce: oklch(0.82 0.12 82);
+            --ce-soft: oklch(0.24 0.04 82);
+            --ce-line: oklch(0.48 0.08 82);
+            --re: oklch(0.78 0.13 48);
+            --re-soft: oklch(0.24 0.045 46);
+            --re-line: oklch(0.48 0.08 48);
+            --tle: oklch(0.78 0.1 238);
+            --tle-soft: oklch(0.23 0.04 238);
+            --tle-line: oklch(0.46 0.07 238);
+            --shadow: 0 14px 36px -6px oklch(0 0 0 / 0.6);
+            --scrollbar-thumb: oklch(0.38 0.008 281.44);
+        }
+    }
+}
+
+/* ==========================================================================
+   Host Reset (neutralize AtCoder Bootstrap 3 element styles)
+   ========================================================================== */
+
+#axt-alcove-app,
+#axt-alcove-app *,
+#axt-alcove-app *::before,
+#axt-alcove-app *::after {
+    box-sizing: border-box;
+}
+
+#axt-alcove-app p,
+#axt-alcove-app h1,
+#axt-alcove-app h2,
+#axt-alcove-app ul,
+#axt-alcove-app li,
+#axt-alcove-app fieldset,
+#axt-alcove-app legend,
+#axt-alcove-app label {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    color: inherit;
+    background: transparent;
+}
+
+#axt-alcove-app legend {
+    display: block;
+    width: auto;
+}
+
+#axt-alcove-app button,
+#axt-alcove-app input,
+#axt-alcove-app select,
+#axt-alcove-app textarea {
+    margin: 0;
+    font: inherit;
+    color: var(--fg);
+}
+
+#axt-alcove-app button {
+    cursor: pointer;
+}
+
+#axt-alcove-app button:disabled,
+#axt-alcove-app button[aria-disabled="true"] {
+    cursor: not-allowed;
+}
+
+#axt-alcove-app svg {
+    display: block;
+    flex: none;
+}
+
+#axt-alcove-app :focus {
+    outline: none;
+}
+
+#axt-alcove-app :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+#axt-alcove-app ::selection {
+    background: var(--selection-bg);
+    color: var(--selection-fg);
+}
+
+/* ==========================================================================
+   Utilities & Boot
+   ========================================================================== */
+
+#axt-alcove-app .alcove-boot {
+    padding: 14px 16px;
+    color: var(--muted);
+}
+
+#axt-alcove-app .alcove-sr:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+}
+
+#axt-alcove-app .alcove-skip:focus {
+    position: absolute;
+    z-index: 10;
+    inset-block-start: 6px;
+    inset-inline-start: 6px;
+    padding: 6px 10px;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+    overflow: visible;
+    white-space: normal;
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    text-decoration: none;
+}
+
+/* ==========================================================================
+   Buttons & Inputs
+   ========================================================================== */
+
+#axt-alcove-app .alcove-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-block-size: 28px;
+    padding-inline: 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--fg);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+        background-color 120ms ease,
+        border-color 120ms ease,
+        color 120ms ease;
+}
+
+#axt-alcove-app .alcove-btn.alcove-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted);
+}
+
+#axt-alcove-app .alcove-btn.alcove-primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: transparent;
+}
+
+#axt-alcove-app .alcove-btn.alcove-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: var(--danger-line);
+}
+
+#axt-alcove-app .alcove-btn.alcove-icon-btn {
+    padding-inline: 0;
+    inline-size: 28px;
+    flex: none;
+}
+
+#axt-alcove-app .alcove-btn:disabled,
+#axt-alcove-app .alcove-btn[aria-disabled="true"] {
+    opacity: 0.45;
+}
+
+@media (hover: hover) {
+    #axt-alcove-app
+        .alcove-btn:hover:not(:disabled, [aria-disabled="true"], .alcove-primary, .alcove-danger) {
+        background: var(--surface-hover);
+        color: var(--fg);
+    }
+
+    #axt-alcove-app
+        .alcove-btn:not(.alcove-ghost, .alcove-primary, .alcove-danger):hover:not(
+            :disabled,
+            [aria-disabled="true"]
+        ) {
+        border-color: var(--line-strong);
+    }
+
+    #axt-alcove-app .alcove-btn.alcove-primary:hover:not(:disabled, [aria-disabled="true"]) {
+        background: var(--accent-hover);
+    }
+
+    #axt-alcove-app .alcove-btn.alcove-danger:hover:not(:disabled, [aria-disabled="true"]) {
+        border-color: var(--danger);
+    }
+
+    #axt-alcove-app .alcove-btn.alcove-danger-hover:hover:not(:disabled, [aria-disabled="true"]) {
+        color: var(--danger);
+        background: var(--danger-soft);
+    }
+}
+
+#axt-alcove-app .alcove-input,
+#axt-alcove-app .alcove-select {
+    min-block-size: 28px;
+    block-size: 28px;
+    padding-inline: 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--fg);
+    font-size: 12.5px;
+    min-inline-size: 0;
+    transition: border-color 120ms ease;
+}
+
+#axt-alcove-app .alcove-select {
+    padding-inline-end: 6px;
+}
+
+#axt-alcove-app .alcove-input:hover:not(:disabled),
+#axt-alcove-app .alcove-select:hover:not(:disabled) {
+    border-color: var(--line-strong);
+}
+
+#axt-alcove-app .alcove-input:disabled,
+#axt-alcove-app .alcove-select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#axt-alcove-app .alcove-input:user-invalid {
+    border-color: var(--danger);
+}
+
+#axt-alcove-app .alcove-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    inline-size: 100%;
+    padding-inline: 6px 4px;
+}
+
+/* ==========================================================================
+   1. Top Header Bar
+   ========================================================================== */
+
+#axt-alcove-app .alcove-topbar {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    background: var(--chrome);
+    border-block-end: 1px solid var(--hairline);
+}
+
+#axt-alcove-app .alcove-file-trigger {
+    flex: 1;
+    min-inline-size: 0;
+    justify-content: flex-start;
+    text-align: start;
+    padding-inline: 8px;
+    gap: 8px;
+    border-color: transparent;
+    background: transparent;
+}
+
+@media (hover: hover) {
+    #axt-alcove-app .alcove-file-trigger:hover {
+        background: var(--surface-hover);
+        border-color: var(--hairline);
+    }
+}
+
+#axt-alcove-app .alcove-file-trigger[aria-expanded="true"] {
+    background: var(--surface);
+    border-color: var(--line);
+}
+
+#axt-alcove-app .alcove-file-name {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+#axt-alcove-app .alcove-chevron {
+    color: var(--muted);
+}
+
+#axt-alcove-app .alcove-save-note {
+    flex-basis: 100%;
+    color: var(--danger);
+    font-size: 11.5px;
+    padding-inline: 4px;
+}
+
+/* Kind tags — Neo-Swiss monospace tags */
+#axt-alcove-app .alcove-kind {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-inline-size: 46px;
+    block-size: 20px;
+    padding-inline: 6px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+#axt-alcove-app .alcove-kind-Solve {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+#axt-alcove-app .alcove-kind-Judge {
+    border-style: dashed;
+    border-color: var(--line-strong);
+    color: var(--fg);
+}
+
+#axt-alcove-app .alcove-lang {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    block-size: 20px;
+    padding-inline: 7px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: var(--chrome);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   Floating Surfaces (File Menu, Settings Popover, Delete Dialog)
+   ========================================================================== */
+
+#axt-alcove-app .alcove-float {
+    inline-size: min(340px, calc(100vw - 24px));
+    max-block-size: min(72dvh, 480px);
+    overflow: auto;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: var(--shadow);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+#axt-alcove-app .alcove-settings-menu {
+    inline-size: min(280px, calc(100vw - 24px));
+    padding: 12px;
+}
+
+@supports (position-area: block-end) {
+    #axt-alcove-app #axt-alcove-files {
+        inset: auto;
+        margin: 0;
+        margin-block-start: 4px;
+        inline-size: anchor-size(inline);
+        position-area: block-end span-inline-end;
+        position-try-fallbacks:
+            flip-block,
+            flip-inline,
+            flip-block flip-inline;
+    }
+
+    #axt-alcove-app #axt-alcove-settings {
+        inset: auto;
+        margin: 0;
+        margin-block-start: 4px;
+        position-area: block-end span-inline-start;
+        position-try-fallbacks:
+            flip-block,
+            flip-inline,
+            flip-block flip-inline;
+    }
+}
+
+@supports not selector(:popover-open) {
+    #axt-alcove-app [popover]:not(.is-open) {
+        display: none;
+    }
+
+    #axt-alcove-app [popover].is-open {
+        display: block;
+        position: fixed;
+        z-index: 20;
+    }
+}
+
+#axt-alcove-app .alcove-file-menu {
+    flex-direction: column;
+}
+
+#axt-alcove-app .alcove-file-menu:popover-open,
+#axt-alcove-app .alcove-file-menu.is-open {
+    display: flex;
+}
+
+#axt-alcove-app .alcove-file-list {
+    list-style: none;
+    padding: 5px;
+    display: grid;
+    gap: 2px;
+    overflow: auto;
+    min-block-size: 0;
+}
+
+#axt-alcove-app .alcove-file-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 4px 3px 7px;
+    border-radius: 4px;
+    border-inline-start: 2px solid transparent;
+    transition: background-color 100ms ease;
+}
+
+@media (hover: hover) {
+    #axt-alcove-app .alcove-file-row:hover {
+        background: var(--surface-hover);
+    }
+}
+
+#axt-alcove-app .alcove-file-row[aria-current="true"] {
+    background: var(--accent-soft);
+    border-inline-start-color: var(--accent);
+}
+
+#axt-alcove-app .alcove-file-open {
+    border: 0;
+    background: transparent;
+    text-align: start;
+    min-block-size: 28px;
+    padding-inline: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#axt-alcove-app .alcove-rename {
+    inline-size: 100%;
+    block-size: 26px;
+    min-block-size: 26px;
+}
+
+#axt-alcove-app .alcove-file-footer {
+    padding: 6px;
+    border-block-start: 1px solid var(--hairline);
+    background: var(--chrome);
+}
+
+#axt-alcove-app .alcove-add-toggle {
+    inline-size: 100%;
+    justify-content: flex-start;
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted);
+}
+
+@media (hover: hover) {
+    #axt-alcove-app .alcove-add-toggle:hover {
+        background: var(--surface-hover);
+        color: var(--fg);
+        border-color: transparent;
+    }
+}
+
+/* Add File Form & Settings Form */
+#axt-alcove-app .alcove-add-file {
+    display: grid;
+    gap: 10px;
+    padding: 10px;
+    border-block-start: 1px solid var(--hairline);
+    background: var(--chrome);
+}
+
+#axt-alcove-app .alcove-settings-form {
+    display: grid;
+    gap: 10px;
+}
+
+#axt-alcove-app .alcove-heading {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--fg);
+}
+
+#axt-alcove-app .alcove-fieldset {
+    display: grid;
+    gap: 5px;
+}
+
+#axt-alcove-app .alcove-legend,
+#axt-alcove-app .alcove-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+#axt-alcove-app .alcove-field {
+    display: grid;
+    gap: 5px;
+}
+
+#axt-alcove-app .alcove-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    gap: 6px;
+}
+
+#axt-alcove-app .alcove-choice {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 28px;
+    padding-inline: 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition:
+        border-color 120ms ease,
+        background-color 120ms ease,
+        color 120ms ease,
+        box-shadow 120ms ease;
+}
+
+#axt-alcove-app .alcove-choice input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    pointer-events: none;
+}
+
+@media (hover: hover) {
+    #axt-alcove-app .alcove-choice:hover {
+        border-color: var(--line-strong);
+        background: var(--surface-hover);
+        color: var(--fg);
+    }
+}
+
+#axt-alcove-app .alcove-choice:has(input:checked) {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    background: var(--accent-soft);
+    color: var(--fg);
+}
+
+#axt-alcove-app .alcove-choice:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+#axt-alcove-app .alcove-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 28px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--fg);
+}
+
+#axt-alcove-app .alcove-check input[type="checkbox"] {
+    margin: 0;
+    inline-size: 14px;
+    block-size: 14px;
+    cursor: pointer;
+}
+
+#axt-alcove-app .alcove-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding-block-start: 2px;
+}
+
+#axt-alcove-app .alcove-settings-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-block-start: 6px;
+    border-block-start: 1px solid var(--hairline);
+}
+
+#axt-alcove-app .alcove-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+#axt-alcove-app .alcove-error {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--danger);
+    min-inline-size: 0;
+    max-block-size: 72px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* Delete Dialog */
+#axt-alcove-app .alcove-dialog[open] {
+    inline-size: min(352px, calc(100vw - 32px));
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: var(--shadow);
+}
+
+#axt-alcove-app .alcove-dialog-form {
+    display: grid;
+    gap: 10px;
+}
+
+#axt-alcove-app .alcove-dialog::backdrop {
+    background: oklch(0.12 0.01 281.44 / 0.52);
+    backdrop-filter: blur(2px);
+}
+
+/* ==========================================================================
+   2. Center Editor Area
+   ========================================================================== */
+
+#axt-alcove-app .alcove-editor-host {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    overflow: hidden;
+    background: light-dark(#ffffff, #1e1e1e);
+}
+
+#axt-alcove-app .alcove-editor-frame {
+    flex: 1;
+    min-block-size: 0;
+    inline-size: 100%;
+    border: 0;
+    background: light-dark(#ffffff, #1e1e1e);
+}
+
+/* ==========================================================================
+   3. Bottom Dock (Tabs + Submit Bar + Panels)
+   ========================================================================== */
+
+#axt-alcove-app .alcove-bottom {
+    flex: none;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+}
+
+#axt-alcove-app .alcove-bottom.is-manual {
+    flex: 0 0 50%;
+}
+
+#axt-alcove-app .alcove-tabbar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 6px 8px;
+    background: var(--chrome);
+    border-block-start: 1px solid var(--hairline);
+    border-block-end: 1px solid var(--hairline);
+}
+
+#axt-alcove-app .alcove-tablist {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    overflow-x: auto;
+    max-inline-size: 100%;
+}
+
+#axt-alcove-app .alcove-tab {
+    position: relative;
+    border: 0;
+    background: transparent;
+    min-block-size: 34px;
+    padding-inline: 10px;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: color 120ms ease;
+}
+
+@media (hover: hover) {
+    #axt-alcove-app .alcove-tab:hover {
+        color: var(--fg);
+    }
+}
+
+#axt-alcove-app .alcove-tab[aria-selected="true"] {
+    color: var(--fg);
+}
+
+#axt-alcove-app .alcove-tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 6px;
+    inset-block-end: 0;
+    border-block-end: 2px solid var(--accent);
+}
+
+#axt-alcove-app .alcove-submit-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: auto;
+    min-inline-size: 0;
+}
+
+#axt-alcove-app .alcove-submit-group .alcove-select {
+    max-inline-size: 136px;
+}
+
+#axt-alcove-app .alcove-submit-note {
+    font-size: 11.5px;
+    color: var(--muted);
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#axt-alcove-app .alcove-submit-note.is-bad {
+    color: var(--danger);
+}
+
+/* Panel slot & hidden=until-found */
+#axt-alcove-app .alcove-panel-slot {
+    display: grid;
+    min-block-size: 0;
+    background: var(--bg);
+}
+
+#axt-alcove-app .alcove-bottom.is-manual .alcove-panel-slot {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+}
+
+#axt-alcove-app .alcove-tabpanel {
+    grid-area: 1 / 1;
+    min-block-size: 0;
+}
+
+#axt-alcove-app .alcove-tabpanel:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+}
+
+#axt-alcove-app .alcove-bottom.is-manual .alcove-tabpanel:not([hidden]) {
+    block-size: 100%;
+}
+
+#axt-alcove-app .alcove-tabpanel-body {
+    min-block-size: 0;
+    padding: 8px 10px;
+    background: var(--bg);
+}
+
+#axt-alcove-app .alcove-bottom.is-manual .alcove-tabpanel-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+/* ==========================================================================
+   Tab A: Sample
+   ========================================================================== */
+
+#axt-alcove-app .alcove-sample-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+#axt-alcove-app .alcove-pill {
+    display: inline-flex;
+    flex: none;
+    align-items: stretch;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color 120ms ease;
+}
+
+#axt-alcove-app .alcove-pill.is-AC {
+    border-color: var(--ac-line);
+    background: var(--ac-soft);
+}
+
+#axt-alcove-app .alcove-pill.is-WA {
+    border-color: var(--wa-line);
+    background: var(--wa-soft);
+}
+
+#axt-alcove-app .alcove-pill.is-CE {
+    border-color: var(--ce-line);
+    background: var(--ce-soft);
+}
+
+#axt-alcove-app .alcove-pill.is-RE {
+    border-color: var(--re-line);
+    background: var(--re-soft);
+}
+
+#axt-alcove-app .alcove-pill.is-TLE {
+    border-color: var(--tle-line);
+    background: var(--tle-soft);
+}
+
+#axt-alcove-app .alcove-pill button {
+    border: 0;
+    background: transparent;
+    min-block-size: 28px;
+    color: var(--fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 100ms ease;
+}
+
+#axt-alcove-app .alcove-pill-open {
+    gap: 6px;
+    padding-inline: 10px 8px;
+}
+
+#axt-alcove-app .alcove-pill-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+#axt-alcove-app .alcove-pill-verdict {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    min-inline-size: 18px;
+    text-align: center;
+}
+
+#axt-alcove-app .alcove-pill-verdict.is-AC {
+    color: var(--ac);
+}
+
+#axt-alcove-app .alcove-pill-verdict.is-WA {
+    color: var(--wa);
+}
+
+#axt-alcove-app .alcove-pill-verdict.is-CE {
+    color: var(--ce);
+}
+
+#axt-alcove-app .alcove-pill-verdict.is-RE {
+    color: var(--re);
+}
+
+#axt-alcove-app .alcove-pill-verdict.is-TLE {
+    color: var(--tle);
+}
+
+#axt-alcove-app .alcove-pill-verdict.is-running,
+#axt-alcove-app .alcove-pill-verdict.is-idle {
+    color: var(--muted);
+}
+
+#axt-alcove-app .alcove-pill-run {
+    padding-inline: 7px 9px;
+    border-inline-start: 1px solid var(--hairline);
+    color: var(--muted);
+}
+
+@media (hover: hover) {
+    #axt-alcove-app .alcove-pill-open:hover,
+    #axt-alcove-app .alcove-pill-run:hover:not(:disabled) {
+        background: var(--surface-hover);
+        color: var(--fg);
+    }
+}
+
+#axt-alcove-app .alcove-pill-run:disabled {
+    opacity: 0.4;
+}
+
+/* ==========================================================================
+   Verdict Badges
+   ========================================================================== */
+
+#axt-alcove-app .alcove-verdict {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    block-size: 28px;
+    padding-inline: 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--chrome);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+
+#axt-alcove-app .alcove-verdict.is-AC {
+    color: var(--ac);
+    background: var(--ac-soft);
+    border-color: var(--ac-line);
+}
+
+#axt-alcove-app .alcove-verdict.is-WA {
+    color: var(--wa);
+    background: var(--wa-soft);
+    border-color: var(--wa-line);
+}
+
+#axt-alcove-app .alcove-verdict.is-CE {
+    color: var(--ce);
+    background: var(--ce-soft);
+    border-color: var(--ce-line);
+}
+
+#axt-alcove-app .alcove-verdict.is-RE {
+    color: var(--re);
+    background: var(--re-soft);
+    border-color: var(--re-line);
+}
+
+#axt-alcove-app .alcove-verdict.is-TLE {
+    color: var(--tle);
+    background: var(--tle-soft);
+    border-color: var(--tle-line);
+}
+
+/* ==========================================================================
+   Tab B: Custom (Compact 2-row technical grid)
+   ========================================================================== */
+
+#axt-alcove-app .alcove-custom {
+    display: grid;
+    gap: 8px;
+}
+
+#axt-alcove-app .alcove-custom-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 64px;
+    align-items: end;
+    gap: 6px;
+}
+
+#axt-alcove-app .alcove-custom-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+
+#axt-alcove-app .alcove-combo {
+    display: grid;
+    gap: 4px;
+    min-inline-size: 0;
+}
+
+#axt-alcove-app .alcove-combo > span {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--muted);
+    line-height: 1.1;
+}
+
+#axt-alcove-app .alcove-limits {
+    display: grid;
+    gap: 4px;
+}
+
+#axt-alcove-app .alcove-limits-legend {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--muted);
+    line-height: 1.1;
+    margin-block-end: 2px;
+}
+
+#axt-alcove-app .alcove-limits-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 72px);
+    gap: 6px;
+}
+
+#axt-alcove-app .alcove-custom-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: auto;
+}
+
+#axt-alcove-app .alcove-detail {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+#axt-alcove-app .alcove-meter {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    padding-inline: 2px;
+}
+
+/* ==========================================================================
+   Tab C: Manual (50% panel height, 3-column I/O workbench)
+   ========================================================================== */
+
+#axt-alcove-app .alcove-manual {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-block-size: 0;
+}
+
+#axt-alcove-app .alcove-manual-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    flex: 1;
+    min-block-size: 0;
+}
+
+#axt-alcove-app .alcove-manual-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-block-size: 0;
+}
+
+#axt-alcove-app .alcove-textarea {
+    flex: 1;
+    min-block-size: 0;
+    inline-size: 100%;
+    resize: none;
+    padding: 7px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.45;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    transition: border-color 120ms ease;
+}
+
+#axt-alcove-app .alcove-textarea:hover:not([readonly]) {
+    border-color: var(--line-strong);
+}
+
+#axt-alcove-app .alcove-textarea.alcove-readonly {
+    background: var(--readonly);
+    color: var(--fg);
+    border-color: var(--hairline);
+}
+
+#axt-alcove-app .alcove-manual-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 30px;
+}
+
+#axt-alcove-app .alcove-manual-bar .alcove-error {
+    flex: 1;
+    padding: 4px 8px;
+    border: 1px solid var(--danger-line);
+    border-radius: 4px;
+    background: var(--danger-soft);
+}
+
+/* ==========================================================================
+   Accessibility & Media Queries
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    #axt-alcove-app * {
+        transition-duration: 0.01ms !important;
+    }
+}
+
+@media (pointer: coarse) {
+    #axt-alcove-app .alcove-btn,
+    #axt-alcove-app .alcove-select,
+    #axt-alcove-app .alcove-input,
+    #axt-alcove-app .alcove-tab,
+    #axt-alcove-app .alcove-choice,
+    #axt-alcove-app .alcove-check {
+        min-block-size: 44px;
+    }
+
+    #axt-alcove-app .alcove-btn.alcove-icon-btn {
+        inline-size: 44px;
+    }
+}
+
+@media (prefers-contrast: more) {
+    #axt-alcove-app {
+        --hairline: var(--fg);
+        --line: var(--fg);
+        --line-strong: var(--fg);
+        --muted: var(--fg);
+    }
+}
+
+@media (forced-colors: active) {
+    #axt-alcove-app {
+        background: Canvas;
+        color: CanvasText;
+        border-color: CanvasText;
+        accent-color: Highlight;
+    }
+
+    #axt-alcove-app :focus-visible,
+    #axt-alcove-app .alcove-tab[aria-selected="true"]::after {
+        outline-color: Highlight;
+        border-color: Highlight;
+    }
+
+    #axt-alcove-app .alcove-btn,
+    #axt-alcove-app .alcove-input,
+    #axt-alcove-app .alcove-select,
+    #axt-alcove-app .alcove-textarea,
+    #axt-alcove-app .alcove-float,
+    #axt-alcove-app .alcove-dialog[open],
+    #axt-alcove-app .alcove-verdict,
+    #axt-alcove-app .alcove-pill,
+    #axt-alcove-app .alcove-choice {
+        background: ButtonFace;
+        color: ButtonText;
+        border-color: ButtonText;
+    }
+
+    #axt-alcove-app .alcove-btn.alcove-primary,
+    #axt-alcove-app .alcove-choice:has(input:checked) {
+        background: Highlight;
+        color: HighlightText;
+        border-color: Highlight;
+        box-shadow: none;
+    }
+
+    #axt-alcove-app .alcove-dialog::backdrop {
+        background: CanvasText;
+        opacity: 0.4;
+    }
 }

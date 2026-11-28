@@ -1,0 +1,82 @@
+import { Play } from "lucide-preact";
+import { verdictLabel } from "./labels";
+import { VerdictBadge } from "./VerdictBadge";
+import {
+    manualActual,
+    manualDetail,
+    manualError,
+    manualExpected,
+    manualInput,
+    manualStatus,
+    runLock,
+    runManual,
+    setManualExpected,
+    setManualInput,
+} from "./workspace";
+
+export function ManualPanel() {
+    const status = manualStatus.value;
+    const locked = runLock.value !== null;
+    return (
+        <div class="alcove-manual">
+            <div class="alcove-manual-grid">
+                <div class="alcove-manual-field">
+                    <label class="alcove-label" for="axt-alcove-testcase">
+                        Testcase
+                    </label>
+                    <textarea
+                        id="axt-alcove-testcase"
+                        class="alcove-textarea"
+                        value={manualInput.value}
+                        spellcheck={false}
+                        autocapitalize="off"
+                        onInput={(event) => setManualInput(event.currentTarget.value)}
+                    />
+                </div>
+                <div class="alcove-manual-field">
+                    <label class="alcove-label" for="axt-alcove-expected">
+                        Expected
+                    </label>
+                    <textarea
+                        id="axt-alcove-expected"
+                        class="alcove-textarea"
+                        value={manualExpected.value}
+                        spellcheck={false}
+                        autocapitalize="off"
+                        onInput={(event) => setManualExpected(event.currentTarget.value)}
+                    />
+                </div>
+                <div class="alcove-manual-field">
+                    <label class="alcove-label" for="axt-alcove-actual">
+                        Actual
+                    </label>
+                    <textarea
+                        id="axt-alcove-actual"
+                        class="alcove-textarea alcove-readonly"
+                        readOnly
+                        value={manualActual.value}
+                        spellcheck={false}
+                    />
+                </div>
+            </div>
+            <div class="alcove-manual-bar">
+                <button
+                    type="button"
+                    class="alcove-btn alcove-primary"
+                    disabled={locked}
+                    onClick={() => void runManual()}
+                >
+                    <Play size={12} strokeWidth={2} aria-hidden="true" />
+                    Run
+                </button>
+                <VerdictBadge
+                    tone={status === "idle" ? null : status}
+                    visible={status === "idle" ? "—" : status}
+                    spoken={status === "idle" ? "No result" : verdictLabel[status]}
+                />
+                {manualDetail.value ? <span class="alcove-detail">{manualDetail.value}</span> : null}
+                {manualError.value ? <p class="alcove-error">{manualError.value}</p> : null}
+            </div>
+        </div>
+    );
+}

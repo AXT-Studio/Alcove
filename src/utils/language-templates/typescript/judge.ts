@@ -29,9 +29,14 @@ function parseJudgeStdin(stdin: string): JudgePayload {
 }
 
 const { T, C } = parseJudgeStdin(readFileSync("/dev/stdin", "utf8"));
+const tokens = (text: string): string[] => {
+    const trimmed = text.trim();
+    if (trimmed === "") return [];
+    return trimmed.split(/\s+/);
+};
 const isAC = (() => {
-    const T_tokens: string[] = T.split(/\s+/);
-    const C_tokens: string[] = C.split(/\s+/);
+    const T_tokens = tokens(T);
+    const C_tokens = tokens(C);
     if (T_tokens.length !== C_tokens.length) return false;
     for (let i = 0; i < T_tokens.length; i++) {
         const t = T_tokens[i];

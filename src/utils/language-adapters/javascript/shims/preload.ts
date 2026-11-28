@@ -61,6 +61,52 @@ const bunFile = (_path: '"/dev/stdin"'): { text: () => string } => {
     return { text: () => stdin };
 };
 
+const encodeUtf8 = (input: string): Uint8Array => {
+    const bytes: number[] = [];
+    for (const char of input) {
+        const code = char.codePointAt(0) ?? 0;
+        if (code <= 0x7f) bytes.push(code);
+        else if (code <= 0x7ff) bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+        else if (code <= 0xffff) bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+        else
+            bytes.push(
+                0xf0 | (code >> 18),
+                0x80 | ((code >> 12) & 0x3f),
+                0x80 | ((code >> 6) & 0x3f),
+                0x80 | (code & 0x3f),
+            );
+    }
+    return new Uint8Array(bytes);
+};
+
+const decodeUtf8 = (input: ArrayLike<number>): string => {
+    let out = "";
+    for (let index = 0; index < input.length;) {
+        const first = input[index] ?? 0;
+        if (first < 0x80) {
+            out += String.fromCodePoint(first);
+            index += 1;
+        } else if (first < 0xe0) {
+            out += String.fromCodePoint(((first & 0x1f) << 6) | ((input[index + 1] ?? 0) & 0x3f));
+            index += 2;
+        } else if (first < 0xf0) {
+            out += String.fromCodePoint(
+                ((first & 0x0f) << 12) | (((input[index + 1] ?? 0) & 0x3f) << 6) | ((input[index + 2] ?? 0) & 0x3f),
+            );
+            index += 3;
+        } else {
+            out += String.fromCodePoint(
+                ((first & 0x07) << 18) |
+                    (((input[index + 1] ?? 0) & 0x3f) << 12) |
+                    (((input[index + 2] ?? 0) & 0x3f) << 6) |
+                    ((input[index + 3] ?? 0) & 0x3f),
+            );
+            index += 4;
+        }
+    }
+    return out;
+};
+
 // ----------------------------------------------------------------
 // 登録
 // ----------------------------------------------------------------
@@ -86,3 +132,17 @@ globalThis.process = {
 globalThis.Bun = {
     file: bunFile,
 } as any;
+
+// ビルトインジャッジがバイト長で標準入力を切る。QuickJS-NG には TextEncoder が無い。
+// @ts-ignore
+globalThis.TextEncoder = class {
+    encode(input?: string): Uint8Array {
+        return encodeUtf8(input ?? "");
+    }
+};
+// @ts-ignore
+globalThis.TextDecoder = class {
+    decode(input?: ArrayLike<number>): string {
+        return decodeUtf8(input ?? []);
+    }
+};

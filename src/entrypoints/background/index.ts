@@ -27,12 +27,27 @@ const MV3Listener = async (message: RequestMessageData): Promise<ReportMessageDa
             url: "offscreen.html",
         });
     }
-    // browser.runtime.sendMessageで投げたメッセージはOffscreen Documentでも捕捉して返せるので、それを使う
-    const returnMessage: ReturnMessageData = await browser.runtime.sendMessage({
-        ...message,
-        kind: "relay",
-    } satisfies RelayMessageData);
+    // Offscreen Document の listener は createDocument の直後にはまだ無いことがある。
+    // その sendMessage はチャネルが閉じた扱いで失敗するので、短い間隔でやり直す。
+    const returnMessage = await relayWhenReady(message);
     return { ...returnMessage, kind: "report" };
+};
+
+const relayWhenReady = async (message: RequestMessageData): Promise<ReturnMessageData> => {
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 8; attempt++) {
+        try {
+            const result: ReturnMessageData | undefined = await browser.runtime.sendMessage({
+                ...message,
+                kind: "relay",
+            } satisfies RelayMessageData);
+            if (result?.kind === "return") return result;
+        } catch (error) {
+            lastError = error;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    throw lastError instanceof Error ? lastError : new Error("Offscreen document did not answer.");
 };
 
 // ----------------------------------------------------------------

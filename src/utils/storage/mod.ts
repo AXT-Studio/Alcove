@@ -26,6 +26,8 @@ type ProblemStorageItem = {
 type GlobalStorageItem = {
     config: {
         defaultLanguage: SupportedLanguages;
+        editorFontSize?: number;
+        editorWrapWord?: boolean;
     };
 };
 

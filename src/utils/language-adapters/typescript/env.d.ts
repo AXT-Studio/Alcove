@@ -28,6 +28,16 @@ declare const process: {
     };
 };
 
+declare class TextEncoder {
+    /** Encodes a string into UTF-8 bytes. */
+    encode(input?: string): Uint8Array;
+}
+
+declare class TextDecoder {
+    /** Decodes UTF-8 bytes into a string. */
+    decode(input?: ArrayLike<number>): string;
+}
+
 declare const Bun: {
     file: (path: '"/dev/stdin"') => {
         /** Returns the contents of standard input as a string. */

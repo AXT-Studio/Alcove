@@ -23,7 +23,9 @@
     }
     /* Alcoveのパネルを見せる */
     #axt-alcove-app {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        min-block-size: 0;
         position: fixed;
         /* 上に#navbar-collapse(50px)があるので、上部は50px+2rem空ける */
         top: calc(50px + 2rem);
