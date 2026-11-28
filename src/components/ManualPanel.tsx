@@ -2,11 +2,13 @@ import { Play } from "lucide-preact";
 import { verdictLabel } from "./labels";
 import { VerdictBadge } from "./VerdictBadge";
 import {
+    judgeFiles,
     manualActual,
     manualDetail,
     manualError,
     manualExpected,
     manualInput,
+    manualJdgId,
     manualStatus,
     runLock,
     runManual,
@@ -17,6 +19,7 @@ import {
 export function ManualPanel() {
     const status = manualStatus.value;
     const locked = runLock.value !== null;
+    const judges = judgeFiles.value;
     return (
         <div class="alcove-manual">
             <div class="alcove-manual-grid">
@@ -76,6 +79,27 @@ export function ManualPanel() {
                 />
                 {manualDetail.value ? <span class="alcove-detail">{manualDetail.value}</span> : null}
                 {manualError.value ? <p class="alcove-error">{manualError.value}</p> : null}
+                <div class="alcove-manual-judge">
+                    <label class="alcove-label" for="axt-alcove-manual-jdg">
+                        Jdg
+                    </label>
+                    <select
+                        id="axt-alcove-manual-jdg"
+                        class="alcove-select"
+                        value={manualJdgId.value}
+                        disabled={locked}
+                        onChange={(event) => {
+                            manualJdgId.value = event.currentTarget.value;
+                        }}
+                    >
+                        <option value="builtin">[Built-in]</option>
+                        {judges.map((file) => (
+                            <option key={file.uuid} value={file.uuid}>
+                                {file.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
             </div>
         </div>
     );

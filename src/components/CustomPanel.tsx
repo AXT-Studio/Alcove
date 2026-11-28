@@ -100,7 +100,7 @@ export function CustomPanel() {
                             clearCustomResult();
                         }}
                     >
-                        <option value="none">None</option>
+                        <option value="none">[None]</option>
                         {solves.map((file) => (
                             <option key={file.uuid} value={file.uuid}>
                                 {file.name}
@@ -120,7 +120,7 @@ export function CustomPanel() {
                             clearCustomResult();
                         }}
                     >
-                        <option value="builtin">Built-in</option>
+                        <option value="builtin">[Built-in]</option>
                         {judges.map((file) => (
                             <option key={file.uuid} value={file.uuid}>
                                 {file.name}

@@ -1285,6 +1285,18 @@
     background: var(--danger-soft);
 }
 
+#axt-alcove-app .alcove-manual-judge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: auto;
+    min-inline-size: 0;
+}
+
+#axt-alcove-app .alcove-manual-judge .alcove-select {
+    max-inline-size: 140px;
+}
+
 /* ==========================================================================
    Accessibility & Media Queries
    ========================================================================== */

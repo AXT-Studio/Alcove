@@ -50,6 +50,7 @@ export const manualActual = signal("");
 export const manualStatus = signal<ManualState>("idle");
 export const manualDetail = signal("");
 export const manualError = signal("");
+export const manualJdgId = signal("builtin");
 export const sampleList = signal<{ name: string; input: string; output: string }[]>([]);
 export const sampleStatus = signal<Record<string, SampleState>>({});
 export const sampleError = signal("");
@@ -206,6 +207,7 @@ export function deleteFile(id: string): void {
     if (customRefId.value === id) customRefId.value = "none";
     if (customSolId.value === id) customSolId.value = submitTargetId.value;
     if (customJdgId.value === id) customJdgId.value = "builtin";
+    if (manualJdgId.value === id) manualJdgId.value = "builtin";
     clearCustomResult();
     flushSaveFiles();
 }
@@ -391,6 +393,17 @@ export async function runManual(): Promise<void> {
         announce("Choose a Solve file.");
         return;
     }
+    const jdg =
+        manualJdgId.value === "builtin"
+            ? { ...TEST_JDG_BUILTIN, timeLimit: SAMPLE_LIMIT }
+            : fileStep(manualJdgId.value, SAMPLE_LIMIT);
+    if (!jdg) {
+        manualStatus.value = "RE";
+        manualDetail.value = "";
+        manualError.value = "Choose a Judge file.";
+        announce("Choose a Judge file.");
+        return;
+    }
     runLock.value = "manual";
     manualStatus.value = "WJ";
     manualDetail.value = "";
@@ -401,7 +414,7 @@ export async function runManual(): Promise<void> {
             plain(manualInput.value, SAMPLE_LIMIT),
             sol,
             plain(manualExpected.value, SAMPLE_LIMIT),
-            { ...TEST_JDG_BUILTIN, timeLimit: SAMPLE_LIMIT },
+            jdg,
         );
         manualStatus.value = result.status;
         manualDetail.value = result.detail;
@@ -434,6 +447,7 @@ export function copyWrongCase(): void {
     manualStatus.value = failed.status;
     manualDetail.value = failed.detail;
     manualError.value = "message" in failed ? failed.message : "";
+    manualJdgId.value = customJdgId.value;
     setTab("manual");
     flushSaveManual();
     announce(`${verdictLabel[failed.status]}. Copied to Manual.`);
@@ -545,6 +559,7 @@ async function loadWorkspace(adapter: WebsiteAdapterModule): Promise<boolean> {
         customRefId.value = "none";
         customSolId.value = submit;
         customJdgId.value = "builtin";
+        manualJdgId.value = "builtin";
 
         try {
             const samples = await adapter.getSamples(document);
