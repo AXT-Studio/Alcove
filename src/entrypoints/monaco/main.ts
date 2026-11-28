@@ -4,7 +4,7 @@ import tsWorker from "monaco-editor/languages/features/typescript/ts.worker.js?w
 import envDTs from "@/utils/language-adapters/typescript/env.d.ts?raw";
 import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
 import { isMonacoHostMessage } from "@/components/monacoProtocol";
-import { ensureBrainfuckLanguage } from "./brainfuck";
+import { ensureBrainfuckLanguage } from "@/utils/language-adapters/brainfuck/monarch-tokenizer";
 
 self.MonacoEnvironment = {
     getWorker(_workerId, label) {

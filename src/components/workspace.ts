@@ -1,6 +1,6 @@
 import { computed, signal } from "@preact/signals";
 import { getTemplate } from "@/utils/language-templates";
-import { supportedLanguages, type SupportedLanguages } from "@/utils/language-adapters/protocol";
+import { isSupportedLanguage, type SupportedLanguages } from "@/utils/language-adapters/protocol";
 import { GlobalStorage, ProblemStorage } from "@/utils/storage/mod";
 import { runRepetitionTest, runSingleTest, TEST_JDG_BUILTIN, TEST_REF_NONE } from "@/utils/test-runner/mod";
 import type { WebsiteAdapterModule } from "@/utils/website-adapters/common/type";
@@ -167,7 +167,7 @@ export function renameFile(id: string, name: string): boolean {
 
 export function addFile(input: { name: string; kind: Kind; language: SupportedLanguages }): string | null {
     const name = input.name.trim();
-    if (!name || !isKind(input.kind) || !isLanguage(input.language)) return null;
+    if (!name || !isKind(input.kind) || !isSupportedLanguage(input.language)) return null;
     const file: CodeFile = {
         uuid: crypto.randomUUID(),
         name,
@@ -272,7 +272,7 @@ async function saveGlobalConfig(): Promise<void> {
 }
 
 export async function setDefaultLanguage(language: SupportedLanguages): Promise<void> {
-    if (!isLanguage(language)) return;
+    if (!isSupportedLanguage(language)) return;
     defaultLanguage.value = language;
     await saveGlobalConfig();
 }
@@ -491,7 +491,9 @@ async function loadWorkspace(adapter: WebsiteAdapterModule): Promise<boolean> {
             editorWrapWord: false,
         });
         const language =
-            storedConfig && isLanguage(storedConfig.defaultLanguage) ? storedConfig.defaultLanguage : "typescript";
+            storedConfig && isSupportedLanguage(storedConfig.defaultLanguage)
+                ? storedConfig.defaultLanguage
+                : "typescript";
         const fontSize =
             storedConfig &&
             typeof storedConfig.editorFontSize === "number" &&
@@ -699,10 +701,6 @@ function isKind(value: unknown): value is Kind {
     return value === "Input" || value === "Solve" || value === "Judge";
 }
 
-function isLanguage(value: unknown): value is SupportedLanguages {
-    return supportedLanguages.includes(value as SupportedLanguages);
-}
-
 function keepId(id: string | undefined, list: CodeFile[]): string | undefined {
     if (!id) return undefined;
     return list.some((file) => file.uuid === id) ? id : undefined;
@@ -733,7 +731,7 @@ function isStoredFile(value: unknown): value is StoredFile {
     if (!("name" in value) || typeof value.name !== "string") return false;
     if (!("kind" in value) || !isKind(value.kind)) return false;
     if (!("code" in value) || typeof value.code !== "string") return false;
-    if (!("language" in value) || !isLanguage(value.language)) return false;
+    if (!("language" in value) || !isSupportedLanguage(value.language)) return false;
     return true;
 }
 

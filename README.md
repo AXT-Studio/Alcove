@@ -137,6 +137,9 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 
 ## Developer Guide
 
+> [!NOTE]
+> ここから下は本拡張機能の開発者向けの情報です。普通のユーザーは読む必要はありません。
+
 ### 環境構築
 
 [Vite+](https://viteplus.dev)の使用を前提とします。
@@ -183,10 +186,131 @@ Build command: `vp install` -> `vp run build:firefox`
 
 ### ディレクトリ構成
 
+主要なディレクトリのみ取り上げます。
+
+```
+dist/
+modules/ ... WXT Modules
+plugins/ ... Vite Virtual Plugins
+src/
+    components/             ... UI Components (※UIの状態はworkspace.tsのsignals)
+    entrypoints/
+        <website>.content/  ... Content Script
+        background/         ... Background Script
+        monaco/             ... Unlisted Page (Monaco Editor Iframe)
+        offscreen/          ... Offscreen Document (for Chrome MV3)
+    utils/
+        code-executor/      ... Code Executor (Runner of User codes)
+        language-adapters/  ... Language Adapter Modules
+            <language>/
+                mod.ts
+        language-templates/ ... Built-in Template of User codes
+            <language>/
+                input.ts
+                solve.ts
+                judge.ts
+        storage/            ... Wrapper of WXT Storage
+        test-runner/        ... Test Runner
+        website-adapters/   ... Website Integration
+vite.config.ts              ... Vite+ Config
+wxt.config.ts               ... WXT Config
+README.md
+```
+
 ### 対応言語の追加手順
+
+後述する抽象化により、そこまで大きなことはしなくて良いです。
+
+- `src/utils/language-adapters/protocol.ts`
+    - `supportedLanguages`に言語名を追加
+        - Monaco Editorのそれと合わせると楽ですが、Monacoに同じ言語IDがないときは`src/utils/language-adapters/brainfuck/monarch-tokenizer.ts`のように登録してください
+- `src/utils/language-adapters/<language>/mod.ts` (新規)
+    - `init: LanguageAdapterInitSatisfies<Ctx>`, `run: LanguageAdapterRunSatisfies<Ctx>`, `type Ctx`をexportします
+    - シンプルな例は`plaintext`と`brainfuck`を、wasmモジュールなどが必要なものは`javascript`を参考にしてください
+- `src/utils/code-executor/worker.ts`
+    - `getModule`の分岐に当該言語を追加します
+- `src/components/labels.ts`
+    - `languageLabel`に当該言語の表示名を追加します
+- `src/entrypoints/monaco/main.ts`
+    - `fileExtension`に当該言語の拡張子を追加します
+- `src/utils/website-adapters/atcoder/mod.ts`
+    - `languageSelectElementSearchQuery`にAtCoderの言語選択欄と一致する正規表現を追加します
+
+実行にTypeScript以外のファイル(とくにwasmなど)を用いる場合、`javascript`の実装を参考にしてください。  
+とくに、以下に注意してください。
+
+- Firefox拡張機能は、同梱されるテキストファイルをすべて5MB未満にする必要があります
+    - addons.mozilla.orgのaddon-linter検証に通らなくなるため
+    - wasmのBase64埋め込みなどが天敵になるのでなんとかして回避してください
+        - 例: `plugins/stripTsrsDefaultWasmUrlPlugin.ts` (`@tsrs/wasm`の埋め込みを回避するために強引に参照を`undefined`に置き換えるVite Plugin)
+    - Language AdapterはWeb Worker内で使われるので、`browser.runtime.getURL`が使えないことに注意してください
+        - `init()`の第2引数`option`で`rootFolderPath`を取得できて、`browser.runtime.getURL("/hoge.wasm")`の代わりに`rootFolderPath + "/hoge.wasm"`と書けます
+    - `node_modules`などローカルにあることが保証されるファイルを抜き出して拡張機能に同梱したい場合、`modules/copy-public-assets.ts`が使えます
+        - `internalPublicAssets`に新しく登録を追加すれば以降のビルドで適用されます
+    - GitHub Releasesなど外部ファイルをダウンロードして拡張機能に同梱したい場合、`modules/download-public-assets.ts`が使えます
+        - `externalPublicAssets`に新しく登録を追加すれば以降のビルドで適用されます
+        - `localPath`(ローカルでの保存先)は`.build_cache`フォルダを使ってください。gitignoreされていてこのために用意したディレクトリです
+    - Public Assetsを追加する場合、`wxt.config.ts`の`web_accessible_resources`にも記述を追加する必要があることに注意してください
+        - `modules/copy-public-assets.ts`, `modules/download-public-assets.ts`を使った場合にこっちの編集を忘れないように！
+
+また、任意で以下を追加することもできます。
+
+- 新規ユーザーコードのテンプレートを提供したい場合
+    - `src/utils/language-templates/<languages>`に`input.<ext>`, `solve.<ext>`, `judge.<ext>`を追加します
+    - `src/utils/language-templates/index.ts`でそれらのファイルを`?raw` importし、`template`に足します
 
 ### 対応サイトの追加手順
 
+- `src/utils/website-adapters/<site>/mod.ts`
+    - `siteId: WebsiteAdapterModule["siteId"]`, `getProblemId: WebsiteAdapterModule["getProblemId"]`, `getSamples: WebsiteAdapterModule["getSamples"]`, `tryPrepareSubmit: WebsiteAdapterModule["tryPrepareSubmit"]`の4つをexportします
+- `src/entrypoints/<site>.content/index.tsx`
+    - 適切に`defineContentScript`して`<App />`に`website-adapters`を渡してマウントするように書きます
+    - `atcoder.content/index.tsx`も参考にしてください
+    - `<App />`を適切に配置するためにCSSを書く必要があり、それは`injected.css`に名前を揃えてほしいです
+    - 諸事情でロードから一定時間待ってからマウントする場合、`src/utils/website-adapters/common/waitForLoadAndDelay.ts`を使ってください
+        - 例: AtCoderではページのロード完了から少し待たないとBootstrapの適用にUIが巻き込まれてしまうので、これを使った待機を行っています
+- `wxt.config.ts`
+    - `web_accessible_resources`の`matches`に追加するサイトのオリジンを追加します
+
 ### 技術的補足
 
-#### Code Executor, Language Adapter Modules
+#### Test Runner / Code Executor / Language Adapter Modules
+
+コード実行基盤は3段階の抽象化を行っています。
+
+1. Language Adapter Modules
+    - 各言語のコードをstdinを与えながら実行してstdout・stderrを得る関数を提供するモジュールです
+2. Code Executor
+    - Language Adapter Modulesを使って実際にコードを実行する処理を行うモジュールです
+    - 多少複雑な処理(後述)を行う必要があり、それを気にせず使うためにContent ScriptにAPIをおいて分離する抽象化を行っています
+3. Test Runner
+    - Code Executorを使ってコードテストの処理をするモジュールです
+    - UIから直接使われるのはTest Runnerで、Code Executorは直接使われることはほぼありません
+
+Code Executorは拡張機能のセキュリティ要件上ユーザーコードなどをContent Scriptから分離された環境のWeb Workerで実行します。  
+Firefox MV2ビルドではBackground Script上、Chrome MV3ビルドではOffscreen Document上でWeb Workerを立てます。
+Web Workerを立てる環境までの通信経路は以下のとおりです。
+
+```
+[Content Script] src/utils/code-executor/mod.ts
+    ① ↓ RequestMessageData
+    ⑧ ↑ ReportMessageData
+[Background Script] src/entrypoints/background/index.ts
+    ② ↓ RelayMessageData (Chrome MV3 Only)
+    ⑦ ↑ ReturnMessageData (Chrome MV3 Only)
+[Offscreen Document] src/entrypoints/offscreen/index.html, 同main.ts (Chrome MV3 Only)
+```
+
+Web Workerを立てる環境とWeb Workerは最大で2往復4回の通信を行います。
+
+```
+[Caller (Background / Offscreen)] src/utils/code-executor/caller.ts
+    ③ ↓ PrepareMessageData
+    ④ ↑ ReadyMessageData
+    ⑤ ↓ ExecMessageData
+    ⑥ ↑ FinishedMessageData
+[Web Worker] src/utils/code-executor/worker.ts
+```
+
+Language Adapter ModuleはWeb Workerで使用されます。  
+③を受けて`init()`、⑤を受けて`run()`を実行し結果をそれぞれ④⑥で返します。

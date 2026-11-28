@@ -3,6 +3,7 @@ import preact from "@preact/preset-vite";
 import { defineConfig } from "wxt";
 import { buildQjsShimsPlugin } from "./plugins/buildQjsShimsPlugin";
 import { sameOriginDevWorkersPlugin } from "./plugins/sameOriginDevWorkersPlugin";
+import { stripTsrsDefaultWasmUrlPlugin } from "./plugins/stripTsrsDefaultWasmUrlPlugin";
 
 export default defineConfig({
     srcDir: "src",
@@ -58,18 +59,7 @@ A browser extension that adds a self-contained code editor and tester directly t
             cors: { origin: true },
         },
         worker: {
-            plugins: () => [
-                buildQjsShimsPlugin(),
-                // ↓ Hint: これを書かないとtsrsのwasmをJSバンドルして13MBくらいのくそでかBase64付きjsファイルが誕生してfirefoxのaddon-linterに弾かれるので、強引に消す
-                {
-                    name: "strip-tsrs-default-wasm-url",
-                    enforce: "pre",
-                    transform(code, id) {
-                        if (!id.includes("@tsrs/wasm")) return;
-                        return code.replace(/new URL\(["']\.\/tsrs\.wasm["'],\s*import\.meta\.url\)/g, "undefined");
-                    },
-                },
-            ],
+            plugins: () => [buildQjsShimsPlugin(), stripTsrsDefaultWasmUrlPlugin()],
             // ↓ Hint: formatをesに変えて, rolldownOptionsで以下のように指定すると3MBを上限目安にしてバンドルをうまいことやってくれる
             format: "es",
             rolldownOptions: {

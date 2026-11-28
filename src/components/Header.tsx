@@ -1,6 +1,6 @@
 import { ChevronDown, Pencil, Plus, Settings, Trash } from "lucide-preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { supportedLanguages, type SupportedLanguages } from "@/utils/language-adapters/protocol";
+import { isSupportedLanguage, supportedLanguages, type SupportedLanguages } from "@/utils/language-adapters/protocol";
 import { languageLabel } from "./labels";
 import { bindDialogLightDismiss, bindPopover, closePopover, popoverSupported, toggleFallbackPopover } from "./overlay";
 import {
@@ -351,14 +351,7 @@ function SettingsForm() {
                     value={defaultLanguage.value}
                     onChange={(event) => {
                         const value = event.currentTarget.value;
-                        if (
-                            value === "plaintext" ||
-                            value === "brainfuck" ||
-                            value === "javascript" ||
-                            value === "typescript"
-                        ) {
-                            void setDefaultLanguage(value);
-                        }
+                        if (isSupportedLanguage(value)) void setDefaultLanguage(value);
                     }}
                 >
                     {supportedLanguages.map((item) => (

@@ -1,4 +1,4 @@
-import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
+import { isSupportedLanguage, type SupportedLanguages } from "@/utils/language-adapters/protocol";
 
 export type MonacoHostMessage =
     | {
@@ -43,9 +43,6 @@ export function isMonacoHostMessage(value: unknown): value is MonacoHostMessage 
         "value" in value &&
         typeof value.value === "string" &&
         "language" in value &&
-        (value.language === "plaintext" ||
-            value.language === "brainfuck" ||
-            value.language === "javascript" ||
-            value.language === "typescript")
+        isSupportedLanguage(value.language)
     );
 }
