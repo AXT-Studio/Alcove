@@ -183,4 +183,15 @@ window.addEventListener(
     true,
 );
 
+// Ctrl+S, cmd+Sでページ保存する挙動を消し飛ばす
+window.addEventListener(
+    "keydown",
+    (event) => {
+        if (event.key.toLowerCase() !== "s" || event.altKey || event.shiftKey) return;
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+    },
+    true,
+);
+
 postToHost({ type: "alcove:monaco:ready" });
