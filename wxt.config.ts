@@ -14,8 +14,9 @@ export default defineConfig({
         return {
             version: "0.1.0",
             name: "AyaExpTech Alcove",
-            description:
-                "Web extension provides a code editor/tester for Competitive Programming Websites, which can be completed in the browser.",
+            description: `\
+競技プログラミングの問題ページに、ブラウザ上で動作が完結するコードエディター・テスターを追加するWeb拡張機能。
+A browser extension that adds a self-contained code editor and tester directly to competitive programming problem pages.`,
             permissions: [
                 "storage",
                 "unlimitedStorage",
