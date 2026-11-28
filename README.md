@@ -358,6 +358,8 @@ README.md
     - `fileExtension`に当該言語の拡張子を追加します
 - `src/utils/website-adapters/atcoder/mod.ts`
     - `languageSelectElementSearchQuery`にAtCoderの言語選択欄と一致する正規表現を追加します
+- `src/entrypoints/monaco/autoFold.ts`
+    - `autoFoldRules`に`<language>: []`を追加します (配列の要素は任意 (後述))
 
 実行にTypeScript以外のファイル(とくにwasmなど)を用いる場合、`javascript`の実装を参考にしてください。  
 とくに、以下に注意してください。
@@ -381,6 +383,8 @@ README.md
 - 新規ユーザーコードのテンプレートを提供したい場合
     - `src/utils/language-templates/<languages>`に`input.<ext>`, `solve.<ext>`, `judge.<ext>`を追加します
     - `src/utils/language-templates/index.ts`でそれらのファイルを`?raw` importし、`template`に足します
+- コードのその行が特定の条件を満たすような行から始まる折りたたみ可能な場所を自動で折りたたみたい場合
+    - `src/entrypoints/monaco/autoFold.ts`の`autoFoldRules`に、折りたたみ開始行にマッチする正規表現を追加します
 
 ### 対応サイトの追加手順
 

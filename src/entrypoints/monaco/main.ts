@@ -5,6 +5,7 @@ import envDTs from "@/utils/language-adapters/typescript/env.d.ts?raw";
 import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
 import { isMonacoHostMessage } from "@/components/monacoProtocol";
 import { ensureBrainfuckLanguage } from "@/utils/language-adapters/brainfuck/monarch-tokenizer";
+import { findAutoFoldLines } from "./autoFold";
 
 self.MonacoEnvironment = {
     getWorker(_workerId, label) {
@@ -123,6 +124,36 @@ motionQuery.addEventListener("change", () => {
 
 let applying = false;
 let currentFileId = "";
+const viewStates = new Map<string, monaco.editor.ICodeEditorViewState>();
+const openedFiles = new Set<string>();
+const autoFoldPending = new Set<string>();
+
+function applyAutoFold(fileId: string, model: monaco.editor.ITextModel, language: SupportedLanguages) {
+    const selectionLines = findAutoFoldLines(model, language);
+    if (selectionLines.length === 0) {
+        openedFiles.add(fileId);
+        return;
+    }
+    const foldAction = editor.getAction("editor.fold");
+    if (!foldAction) {
+        openedFiles.add(fileId);
+        return;
+    }
+    autoFoldPending.add(fileId);
+    void foldAction
+        .run({ levels: 1, direction: "down", selectionLines })
+        .then(
+            () => {
+                if (currentFileId === fileId && editor.getModel() === model) {
+                    openedFiles.add(fileId);
+                }
+            },
+            () => {},
+        )
+        .finally(() => {
+            autoFoldPending.delete(fileId);
+        });
+}
 
 function openDocument(fileId: string, value: string, language: SupportedLanguages) {
     const uri = monaco.Uri.parse(`file:///alcove/${fileId}.${fileExtension[language]}`);
@@ -137,6 +168,16 @@ function openDocument(fileId: string, value: string, language: SupportedLanguage
     ) {
         return;
     }
+    if (
+        currentFileId &&
+        currentFileId !== fileId &&
+        current &&
+        !current.isDisposed() &&
+        !autoFoldPending.has(currentFileId)
+    ) {
+        const state = editor.saveViewState();
+        if (state) viewStates.set(currentFileId, state);
+    }
     applying = true;
     try {
         let next = monaco.editor.getModel(uri);
@@ -148,6 +189,13 @@ function openDocument(fileId: string, value: string, language: SupportedLanguage
         // 前のモデルは、エディタから外れたあとで捨てる。付けたまま dispose すると表示が空になる。
         if (attached && attached !== next && !attached.isDisposed()) attached.dispose();
         currentFileId = fileId;
+        const savedState = viewStates.get(fileId);
+        if (savedState) {
+            editor.restoreViewState(savedState);
+            openedFiles.add(fileId);
+        } else if (!openedFiles.has(fileId)) {
+            applyAutoFold(fileId, next, language);
+        }
     } finally {
         // setModel の内容変更通知が同期で終わらないことがある。フラグを先に下ろすと、
         // 空の値が今のファイルの編集として親へ返り、開いたコードが消える。
