@@ -1285,11 +1285,22 @@
     background: var(--danger-soft);
 }
 
-#axt-alcove-app .alcove-manual-judge {
+#axt-alcove-app .alcove-manual-limit {
     display: flex;
     align-items: center;
     gap: 6px;
     margin-inline-start: auto;
+    flex: none;
+}
+
+#axt-alcove-app .alcove-manual-limit .alcove-num {
+    inline-size: 72px;
+}
+
+#axt-alcove-app .alcove-manual-judge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     min-inline-size: 0;
 }
 

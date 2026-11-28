@@ -51,6 +51,7 @@ export const manualStatus = signal<ManualState>("idle");
 export const manualDetail = signal("");
 export const manualError = signal("");
 export const manualJdgId = signal("builtin");
+export const manualSolLimit = signal(SAMPLE_LIMIT);
 export const sampleList = signal<{ name: string; input: string; output: string }[]>([]);
 export const sampleStatus = signal<Record<string, SampleState>>({});
 export const sampleError = signal("");
@@ -385,7 +386,9 @@ export async function runCustom(): Promise<void> {
 
 export async function runManual(): Promise<void> {
     if (runLock.value !== null) return;
-    const sol = solveStep(submitTargetId.value, SAMPLE_LIMIT);
+    const solLimit = snapLimit(manualSolLimit.value);
+    manualSolLimit.value = solLimit;
+    const sol = solveStep(submitTargetId.value, solLimit);
     if (!sol) {
         manualStatus.value = "RE";
         manualDetail.value = "";

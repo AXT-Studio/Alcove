@@ -9,11 +9,13 @@ import {
     manualExpected,
     manualInput,
     manualJdgId,
+    manualSolLimit,
     manualStatus,
     runLock,
     runManual,
     setManualExpected,
     setManualInput,
+    snapLimit,
 } from "./workspace";
 
 export function ManualPanel() {
@@ -79,6 +81,29 @@ export function ManualPanel() {
                 />
                 {manualDetail.value ? <span class="alcove-detail">{manualDetail.value}</span> : null}
                 {manualError.value ? <p class="alcove-error">{manualError.value}</p> : null}
+                <div class="alcove-manual-limit">
+                    <label class="alcove-label" for="axt-alcove-manual-limit">
+                        Limit (ms)
+                    </label>
+                    <input
+                        id="axt-alcove-manual-limit"
+                        class="alcove-input alcove-num"
+                        type="number"
+                        inputMode="numeric"
+                        min={500}
+                        max={10000}
+                        step={500}
+                        value={manualSolLimit.value}
+                        disabled={locked}
+                        onInput={(event) => {
+                            const next = event.currentTarget.valueAsNumber;
+                            if (Number.isFinite(next)) manualSolLimit.value = next;
+                        }}
+                        onBlur={(event) => {
+                            manualSolLimit.value = snapLimit(event.currentTarget.valueAsNumber);
+                        }}
+                    />
+                </div>
                 <div class="alcove-manual-judge">
                     <label class="alcove-label" for="axt-alcove-manual-jdg">
                         Jdg
