@@ -1276,20 +1276,46 @@
     border-color: var(--hairline);
 }
 
+#axt-alcove-app .alcove-textarea.alcove-readonly.is-error {
+    overflow-wrap: anywhere;
+}
+
+#axt-alcove-app .alcove-textarea.alcove-readonly.is-CE {
+    background: var(--ce-soft);
+    color: var(--ce);
+    border-color: var(--ce-line);
+}
+
+#axt-alcove-app .alcove-textarea.alcove-readonly.is-RE {
+    background: var(--re-soft);
+    color: var(--re);
+    border-color: var(--re-line);
+}
+
+#axt-alcove-app .alcove-textarea.alcove-readonly.is-TLE {
+    background: var(--tle-soft);
+    color: var(--tle);
+    border-color: var(--tle-line);
+}
+
+#axt-alcove-app .alcove-label.is-CE {
+    color: var(--ce);
+}
+
+#axt-alcove-app .alcove-label.is-RE {
+    color: var(--re);
+}
+
+#axt-alcove-app .alcove-label.is-TLE {
+    color: var(--tle);
+}
+
 #axt-alcove-app .alcove-manual-bar {
     flex: none;
     display: flex;
     align-items: center;
     gap: 8px;
     min-block-size: 30px;
-}
-
-#axt-alcove-app .alcove-manual-bar .alcove-error {
-    flex: 1;
-    padding: 4px 8px;
-    border: 1px solid var(--danger-line);
-    border-radius: 4px;
-    background: var(--danger-soft);
 }
 
 #axt-alcove-app .alcove-manual-limit {
@@ -1368,6 +1394,7 @@
     #axt-alcove-app .alcove-input,
     #axt-alcove-app .alcove-select,
     #axt-alcove-app .alcove-textarea,
+    #axt-alcove-app .alcove-textarea.alcove-readonly.is-error,
     #axt-alcove-app .alcove-float,
     #axt-alcove-app .alcove-dialog[open],
     #axt-alcove-app .alcove-verdict,
@@ -1376,6 +1403,10 @@
         background: ButtonFace;
         color: ButtonText;
         border-color: ButtonText;
+    }
+
+    #axt-alcove-app .alcove-label.is-error {
+        color: CanvasText;
     }
 
     #axt-alcove-app .alcove-btn.alcove-primary,

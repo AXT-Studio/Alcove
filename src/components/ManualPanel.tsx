@@ -20,6 +20,7 @@ import {
 
 export function ManualPanel() {
     const status = manualStatus.value;
+    const isError = status === "CE" || status === "RE" || status === "TLE";
     const locked = runLock.value !== null;
     const judges = judgeFiles.value;
     return (
@@ -52,14 +53,21 @@ export function ManualPanel() {
                     />
                 </div>
                 <div class="alcove-manual-field">
-                    <label class="alcove-label" for="axt-alcove-actual">
-                        Actual
+                    <label
+                        class={isError ? `alcove-label is-error is-${status}` : "alcove-label"}
+                        for="axt-alcove-actual"
+                    >
+                        {isError ? "Error" : "Actual"}
                     </label>
                     <textarea
                         id="axt-alcove-actual"
-                        class="alcove-textarea alcove-readonly"
+                        class={
+                            isError
+                                ? `alcove-textarea alcove-readonly is-error is-${status}`
+                                : "alcove-textarea alcove-readonly"
+                        }
                         readOnly
-                        value={manualActual.value}
+                        value={isError ? manualError.value : manualActual.value}
                         spellcheck={false}
                     />
                 </div>
@@ -80,7 +88,6 @@ export function ManualPanel() {
                     spoken={status === "idle" ? "No result" : verdictLabel[status]}
                 />
                 {manualDetail.value ? <span class="alcove-detail">{manualDetail.value}</span> : null}
-                {manualError.value ? <p class="alcove-error">{manualError.value}</p> : null}
                 <div class="alcove-manual-limit">
                     <label class="alcove-label" for="axt-alcove-manual-limit">
                         Limit (ms)

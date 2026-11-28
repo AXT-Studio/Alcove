@@ -393,6 +393,7 @@ export async function runManual(): Promise<void> {
         manualStatus.value = "RE";
         manualDetail.value = "";
         manualError.value = "Choose a Solve file.";
+        manualActual.value = "";
         announce("Choose a Solve file.");
         return;
     }
@@ -404,6 +405,7 @@ export async function runManual(): Promise<void> {
         manualStatus.value = "RE";
         manualDetail.value = "";
         manualError.value = "Choose a Judge file.";
+        manualActual.value = "";
         announce("Choose a Judge file.");
         return;
     }
