@@ -1,126 +1,183 @@
-import { useEffect } from "preact/hooks";
+import type { ComponentChildren } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { Send } from "lucide-preact";
-import { CustomTab } from "./CustomTab";
-import { ManualTab } from "./ManualTab";
-import { SampleTab } from "./SampleTab";
-import type { PanelTab } from "./session";
-import { useSession } from "./session";
-import { filesOfKind, kindLabel } from "./workspace-edits";
+import { languageLabel } from "./labels";
+import { CustomPanel } from "./CustomPanel";
+import { ManualPanel } from "./ManualPanel";
+import { SamplePanel } from "./SamplePanel";
+import {
+    currentTab,
+    sampleList,
+    setSubmitTarget,
+    setTab,
+    solveFiles,
+    submitCode,
+    submitNote,
+    submitTargetId,
+    submitting,
+    type Tab,
+} from "./workspace";
 
-const TABS: readonly { id: PanelTab; label: string }[] = [
+const tabs: { id: Tab; label: string }[] = [
     { id: "sample", label: "Sample" },
     { id: "custom", label: "Custom" },
     { id: "manual", label: "Manual" },
 ];
 
-export const BottomPanel = () => {
-    const session = useSession();
-    const tab = session.tab.value;
-    const workspace = session.workspace.value;
-    const submit = session.submitState.value;
-    const sols = filesOfKind(workspace, "sol");
+const focusGroupSupported = Object.hasOwn(HTMLElement.prototype, "focusGroup");
+
+export function BottomPanel() {
+    const selected = currentTab.value;
+    const [tabStop, setTabStop] = useState<Tab>(selected);
+    const solves = solveFiles.value;
+    const firstTabSync = useRef(true);
 
     useEffect(() => {
-        const selected = document.getElementById(`alcove-tab-${tab}`);
-        selected?.scrollIntoView({
-            block: "nearest",
-            inline: "nearest",
-            container: "nearest",
-        } as ScrollIntoViewOptions);
-    }, [tab]);
+        setTabStop(selected);
+        if (firstTabSync.current) {
+            firstTabSync.current = false;
+            return;
+        }
+        document.getElementById(`axt-alcove-tab-${selected}`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }, [selected]);
 
-    useEffect(() => {
-        const panels = document.querySelectorAll<HTMLElement>("#axt-alcove-app [data-panel]");
-        const onBeforeMatch = (event: Event): void => {
-            const panel = event.currentTarget;
-            if (!(panel instanceof HTMLElement)) return;
-            const next = panel.dataset.panel;
-            if (next === "sample" || next === "custom" || next === "manual") session.tab.value = next;
-        };
-        for (const panel of panels) panel.addEventListener("beforematch", onBeforeMatch);
-        return () => {
-            for (const panel of panels) panel.removeEventListener("beforematch", onBeforeMatch);
-        };
-    }, [session]);
-
-    const reveal = (next: PanelTab): void => {
-        session.tab.value = next;
+    const onTabKey = (event: KeyboardEvent, tab: Tab) => {
+        if (focusGroupSupported) return;
+        const index = tabs.findIndex((item) => item.id === tab);
+        let next = index;
+        if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        const id = tabs[next]?.id;
+        if (!id) return;
+        setTabStop(id);
+        document.getElementById(`axt-alcove-tab-${id}`)?.focus();
     };
 
     return (
-        <div class="alcove-bottom">
-            <div class="alcove-stage">
-                {TABS.map((item) => {
-                    const selected = item.id === tab;
-                    return (
-                        <div
-                            key={item.id}
-                            role="tabpanel"
-                            id={`alcove-panel-${item.id}`}
-                            class="alcove-panel"
-                            aria-labelledby={`alcove-tab-${item.id}`}
-                            hidden={selected ? undefined : "until-found"}
-                            data-panel={item.id}
-                        >
-                            <div class="alcove-panel-body">
-                                {item.id === "sample" ? <SampleTab /> : null}
-                                {item.id === "custom" ? <CustomTab /> : null}
-                                {item.id === "manual" ? <ManualTab /> : null}
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
-            {submit.error === "" ? null : (
-                <p class="alcove-error alcove-submit-error" role="alert">
-                    {submit.error}
-                </p>
-            )}
-            <div class="alcove-bar">
-                <div focusgroup="tablist nomemory" aria-label="テスト" class="alcove-tabs">
-                    {TABS.map((item) => {
-                        const selected = item.id === tab;
+        <div class={selected === "manual" ? "alcove-bottom is-manual" : "alcove-bottom"}>
+            <div class="alcove-tabbar">
+                <div
+                    id="axt-alcove-tabs"
+                    class="alcove-tablist"
+                    {...(focusGroupSupported ? ({ focusgroup: "tablist nomemory" } as { focusgroup: string }) : {})}
+                    role={focusGroupSupported ? undefined : "tablist"}
+                    aria-label="Tests"
+                    tabindex={-1}
+                    onBlur={(event) => {
+                        const next = event.relatedTarget;
+                        if (next instanceof Node && event.currentTarget.contains(next)) return;
+                        setTabStop(currentTab.value);
+                    }}
+                >
+                    {tabs.map((tab) => {
+                        const isSelected = selected === tab.id;
                         return (
                             <button
-                                key={item.id}
-                                id={`alcove-tab-${item.id}`}
+                                key={tab.id}
+                                id={`axt-alcove-tab-${tab.id}`}
                                 type="button"
-                                aria-selected={selected ? "true" : "false"}
-                                focusgroupstart={selected ? "true" : undefined}
-                                onClick={() => reveal(item.id)}
+                                class="alcove-tab"
+                                role={focusGroupSupported ? undefined : "tab"}
+                                aria-selected={isSelected}
+                                {...(focusGroupSupported && isSelected
+                                    ? ({ focusgroupstart: "" } as { focusgroupstart: string })
+                                    : {})}
+                                tabindex={focusGroupSupported ? undefined : tabStop === tab.id ? 0 : -1}
+                                onClick={() => setTab(tab.id)}
+                                onKeyDown={(event) => onTabKey(event, tab.id)}
                             >
-                                {item.label}
+                                {tab.label}
                             </button>
                         );
                     })}
                 </div>
-                <div class="alcove-submit">
-                    <span class="alcove-kind" data-kind="sol" aria-hidden="true">
-                        {kindLabel("sol")}
-                    </span>
+                <div class="alcove-submit-group">
+                    {submitNote.value ? (
+                        <p
+                            class={
+                                submitNote.value === "Submit failed."
+                                    ? "alcove-submit-note is-bad"
+                                    : "alcove-submit-note"
+                            }
+                        >
+                            {submitNote.value}
+                        </p>
+                    ) : null}
+                    <label class="alcove-sr" for="axt-alcove-submit-target">
+                        Submit target
+                    </label>
                     <select
-                        aria-label="提出対象"
-                        value={workspace.submitFileId}
-                        onChange={(event) => session.setSubmitFile(event.currentTarget.value)}
+                        id="axt-alcove-submit-target"
+                        class="alcove-select"
+                        value={submitTargetId.value}
+                        onChange={(event) => setSubmitTarget(event.currentTarget.value)}
                     >
-                        {sols.map((file) => (
-                            <option key={file.id} value={file.id}>
-                                {file.name}
+                        {solves.map((file) => (
+                            <option key={file.uuid} value={file.uuid}>
+                                {solveOption(file.name, file.language, solves)}
                             </option>
                         ))}
                     </select>
                     <button
                         type="button"
-                        class="alcove-submit-button"
-                        aria-label="提出"
-                        disabled={submit.busy}
-                        onClick={() => session.submit()}
+                        class="alcove-btn alcove-primary alcove-icon-btn"
+                        aria-label="Submit"
+                        disabled={submitting.value}
+                        onClick={() => void submitCode()}
                     >
-                        <Send size={13} strokeWidth={1.75} aria-hidden="true" />
-                        提出
+                        <Send size={14} strokeWidth={1.75} aria-hidden="true" />
                     </button>
                 </div>
             </div>
+            <div class="alcove-panel-slot">
+                <TestPanel tab="sample" tabIndex={sampleList.value.length === 0 ? 0 : undefined}>
+                    <SamplePanel />
+                </TestPanel>
+                <TestPanel tab="custom">
+                    <CustomPanel />
+                </TestPanel>
+                <TestPanel tab="manual">
+                    <ManualPanel />
+                </TestPanel>
+            </div>
         </div>
     );
-};
+}
+
+function TestPanel(props: { tab: Tab; tabIndex?: number; children: ComponentChildren }) {
+    const selected = currentTab.value === props.tab;
+    useEffect(() => {
+        const panel = document.getElementById(`axt-alcove-panel-${props.tab}`);
+        if (!panel) return;
+        const onMatch = () => setTab(props.tab);
+        panel.addEventListener("beforematch", onMatch);
+        return () => panel.removeEventListener("beforematch", onMatch);
+    }, [props.tab]);
+
+    return (
+        <div
+            id={`axt-alcove-panel-${props.tab}`}
+            role="tabpanel"
+            aria-labelledby={`axt-alcove-tab-${props.tab}`}
+            class="alcove-tabpanel"
+            hidden={selected ? false : "until-found"}
+            tabindex={selected ? props.tabIndex : undefined}
+        >
+            <div class="alcove-tabpanel-body">{props.children}</div>
+        </div>
+    );
+}
+
+function solveOption(
+    name: string,
+    language: (typeof solveFiles.value)[number]["language"],
+    solves: { name: string; language: (typeof solveFiles.value)[number]["language"] }[],
+): string {
+    const twins = solves.filter((file) => file.name === name);
+    if (twins.length < 2) return name;
+    return `${name} (${languageLabel[language]})`;
+}

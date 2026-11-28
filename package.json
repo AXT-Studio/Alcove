@@ -18,13 +18,9 @@
         "prepare": "vp config"
     },
     "dependencies": {
-        "@jitl/quickjs-ng-wasmfile-release-sync": "0.32.0",
-        "@jridgewell/trace-mapping": "^0.3.31",
-        "@microsoft/focusgroup-polyfill": "^1.6.0",
-        "@oddbird/popover-polyfill": "^0.7.3",
+        "@bjorn3/browser_wasi_shim": "^0.4.2",
         "@preact/signals": "^2.11.4",
         "@tsrs/wasm": "7.1.0-beta.tsrs3",
-        "invokers-polyfill": "^1.0.4",
         "lucide-preact": "^1.76.0",
         "monaco-editor": "^0.57.0",
         "preact": "^11.2.0",
@@ -32,7 +28,9 @@
     },
     "devDependencies": {
         "@preact/preset-vite": "^2.10.6",
-        "happy-dom": "^21.0.4",
+        "@types/object-inspect": "^1.13.0",
+        "esbuild": "^0.28.2",
+        "object-inspect": "^1.14.0",
         "typescript": "^7.0.2",
         "vite-plus": "catalog:",
         "web-ext": "^10.8.0",
@@ -45,9 +43,5 @@
             "onFail": "download"
         }
     },
-    "packageManager": "pnpm@12.21.0",
-    "catalog": {
-        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
-        "vite-plus": "1.7.0"
-    }
+    "packageManager": "pnpm@12.21.0"
 }

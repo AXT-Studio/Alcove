@@ -3,6 +3,8 @@
 !.vscode/settings.json
 temp
 
+.build_cache
+
 logs
 *.log
 node_modules

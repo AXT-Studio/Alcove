@@ -1,0 +1,13 @@
+// このファイルは`./env.d.ts`の`readFileSync`が`@types/node`と被って怒られるのを止めるためだけに置かれているものです。
+// 別にMonaco Editorやtsrs/wasmにこれをを適用するというわけではないのでよろしく
+{
+    "compilerOptions": {
+        "lib": ["ESNext"],
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "noEmit": true,
+        "strict": true,
+        "types": []
+    },
+    "include": ["env.d.ts"]
+}

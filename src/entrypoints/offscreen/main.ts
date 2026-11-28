@@ -1,20 +1,21 @@
-import { executeInDisposableWorker } from "@/utils/code-executors/execute-in-worker";
-import { isRelayMessage, OFFSCREEN_READY_KIND, toReturn, type ExecutionReport } from "@/utils/code-executors/protocol";
+// ================================================================================================
+// Code Executor: Offscreen Document (MV3 Only)
+// ================================================================================================
 
-const failure = (execId: string, error: unknown): ExecutionReport => ({
-    execId,
-    status: "RE",
-    errorMessage: error instanceof Error ? error.message : String(error),
-    time: -1,
+import { callWorkerAndExecute } from "@/utils/code-executor/caller";
+import type { RelayMessageData, ReturnMessageData } from "@/utils/code-executor/protocol";
+
+const relayCallbackMain = async (message: RelayMessageData): Promise<ReturnMessageData> => {
+    const { execId, language, code, stdin, timeLimit } = message;
+    const executionResult = await callWorkerAndExecute(execId, { language, code, stdin, timeLimit });
+    return {
+        ...executionResult,
+        kind: "return",
+        execId,
+    };
+};
+
+browser.runtime.onMessage.addListener((message: { kind?: string }) => {
+    if (message?.kind !== "relay") return;
+    return relayCallbackMain(message as RelayMessageData);
 });
-
-browser.runtime.onMessage.addListener((message: unknown) => {
-    if (!isRelayMessage(message)) return;
-    void executeInDisposableWorker(message)
-        .catch((error: unknown) => failure(message.execId, error))
-        .then((result) => {
-            void browser.runtime.sendMessage(toReturn(result));
-        });
-});
-
-void browser.runtime.sendMessage({ kind: OFFSCREEN_READY_KIND });
