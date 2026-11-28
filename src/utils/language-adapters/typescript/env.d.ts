@@ -9,9 +9,9 @@
 // ----------------------------------------------------------------
 
 declare const console: {
-    /** Outputs a message to the console. */
+    /** Outputs a message to standard output, followed by a newline. */
     log: (...values: unknown[]) => void;
-    /** Outputs a message to the console at the "error" log level.  */
+    /** Outputs a message to standard error, followed by a newline. */
     error: (...values: unknown[]) => void;
 };
 

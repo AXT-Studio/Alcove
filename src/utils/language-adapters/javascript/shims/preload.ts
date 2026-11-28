@@ -36,12 +36,12 @@ const formatJSValue = (value: unknown): string => {
 
 const consoleLog = (...values: unknown[]): void => {
     const formatted = values.map(formatJSValue);
-    std.out.puts(formatted.join(" "));
+    std.out.puts(formatted.join(" ") + "\n");
 };
 
 const consoleError = (...values: unknown[]): void => {
     const formatted = values.map(formatJSValue);
-    std.err.puts(formatted.join(" "));
+    std.err.puts(formatted.join(" ") + "\n");
 };
 
 const processExit = (code?: number): void => {
