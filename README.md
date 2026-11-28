@@ -37,6 +37,17 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 
 ## User Guide
 
+### Table of Contents
+
+- [Features](#features)
+- [Quick Start](#quick-start)
+    - [画面構成](#画面構成)
+        - [テスト実行UI](#テスト実行ui)
+    - [ユーザーコードの種類](#ユーザーコードの種類)
+    - [Supported Environment](#supported-environment)
+    - [Supported Websites](#supported-websites)
+    - [Supported Programming Languages](#supported-programming-languages)
+
 ### Features
 
 1. **高度なコード編集**: VSCodeの内部と同じ[Monaco Editor](https://microsoft.github.io/monaco-editor/)を採用し、高度な編集機能が利用できます
@@ -133,6 +144,117 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 > 判定結果の報告は原則として`AC`か`WA`を文字通りstdoutに出力することで行います。  
 > ただし、実際は「**先頭末尾の空白改行文字をtrimしたあとの文字列が文字通り`AC`ならAC、そうでなければWA**」として扱われます。
 
+### Supported Environment
+
+この拡張機能は、以下の環境で動作することを想定しています。
+
+> [!NOTE]
+> このセクションでは、「保証(環境)」「期待(環境)」という表現を用います。これらはそれぞれ、以下を意味します。
+>
+> - 保証(環境)
+>     - 当該環境は正式に動作環境として対応を行います
+>     - もしバグ等で動作しない状態になっている場合、この拡張機能自体の保守が継続されている限り修正対応を行います
+> - 期待(環境)
+>     - 当該環境は、正式に対応はしていないものの、本拡張機能が動作することが期待できます
+>     - ただし、バグなどで動作しなかったとしても、それらの修正に対応するとは限りません
+
+#### Browsers
+
+- 保証: Mozilla Firefox, Google Chrome (いずれも最新のStableリリース)
+- 期待: Firefoxベース、もしくはChromiumベースの各ブラウザ
+
+また、[`window.innerWidth`](https://developer.mozilla.org/ja/docs/Web/API/Window/innerWidth)が狭いときにはAlcoveのUIパネルは表示されません。
+目安として、1200px以上あればAlcoveのUIパネルが表示されることを期待できます。
+
+### Supported Websites
+
+この拡張機能の各機能は、以下の競技プログラミングコンテストサイトに対応しています。
+
+|                        Website | Edit/Test Code | Sample Testcase | Submit Button |
+| -----------------------------: | :------------: | :-------------: | :-----------: |
+| [AtCoder](https://atcoder.jp/) |       ✅️       |       ✅️        |      ⚠️       |
+
+#### AtCoder
+
+- 対応ページ: `https://atcoder.jp/contests/*/tasks/*`
+    - ただし、`https://atcoder.jp/contests/*/tasks/*/editorial/`を除く
+- 制約
+    - AlcoveのUI上の提出ボタンは、問題ページ下部の提出欄へのコピペ・言語選択・ページ下部へのスクロールのみを行います
+
+### Supported Programming Languages
+
+この拡張機能の各機能は、以下のプログラミング言語に対応しています。
+
+|   Language | Edit/Test Code | Syntax Highlight | IntelliSense | Template |
+| ---------: | :------------: | :--------------: | :----------: | :------: |
+| TypeScript |       ✅️       |        ✅️        |      ✅️      |    ✅️    |
+| JavaScript |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
+|  Brainfuck |       ✅️       |        ✅️        |      ❌️      |    ➖️    |
+|  Plaintext |       ✅️       |        ➖️        |      ➖️      |    ➖️    |
+
+#### TypeScript
+
+- Alcove内実行方法: [`@tsrs/wasm`](https://github.com/oxc-project/tsrs/blob/main/npm/tsrs-wasm/README.md), [`AXT-AyaKoto/quickjs-ng-wasi`](https://github.com/AXT-AyaKoto/quickjs-ng-wasi)
+- 想定ジャッジ
+    - AtCoder: `TypeScript 5.9 (tsc 5.9.2 (Bun 1.2.21))`, `TypeScript 5.9 (tsc 5.9.2 (Node.js 22.19.0))`
+- 制約
+    - CommonJS `require()`は使用できません
+    - `console`は`log`と`error`以外使用できません
+    - `node:fs`以外の`node:`は使用できません
+    - `node:fs`は`readFileSync`以外使用できません
+    - ECMAScript 2025仕様に含まれないメソッドは使用できないことが多いです
+    - AtCoderジャッジ環境で使える各種ライブラリ(`data-structure-typed`, `immutable`, `lodash`, `mathjs`, `tstl`)は使えません
+    - 深い再帰が必要なコードは(コールスタックサイズの制限により)動作しないことがあります
+
+#### JavaScript
+
+- Alcove内実行方法: [`@tsrs/wasm`](https://github.com/oxc-project/tsrs/blob/main/npm/tsrs-wasm/README.md)
+- 想定ジャッジ
+    - AtCoder: `JavaScript (Bun 1.2.21)`, `JavaScript (Node.js 22.19.0)`
+- 制約
+    - TypeScriptとほぼ同様です。TypeScriptの“制約”を参照してください
+
+#### Brainfuck
+
+- Alcove内実行方法: TypeScriptによるインタプリタの独自実装
+- 想定ジャッジ
+    - AtCoder: `JavaScript (Bun 1.2.21)`, `JavaScript (Node.js 22.19.0)`
+- 制約
+    - 1セル8bitモードです。つまり、255+1→0, 0-1→255になります
+    - `,`命令処理時、すでに入力を末尾まで読んでいた場合に代入される値は-1(255)です
+    - テープ量の上限や実行速度、細かいエラー、ASCII文字以外を入力した場合など、細かい挙動については保証されません
+
+#### Plaintext
+
+- Alcove内実行方法: 自前実装
+- 想定ジャッジ
+    - AtCoder: `Text (cat 9.4)`
+
+## Privacy Policy
+
+本拡張機能は、競技プログラミングサイの問題ページ上でのコーディング支援を目的として動作し、ユーザーの個人情報の取得・送信は行いません。
+
+1. 収集する情報
+    - 本拡張機能は、対応する競技プログラミングサイトからのみWebコンテンツを読み取ります。
+        - 対応する競技プログラミングサイトは、本ドキュメントの「Supported Websites」セクションを確認してください。
+        - 読み取る情報は、実行時間制限や入力例・出力例などの問題情報に限定されます。
+    - 本拡張機能は、ユーザーが拡張機能UIで入力したコード・設定値を、ローカルの拡張機能ストレージに保存します。
+        - このために、本拡張機能は`storage`, `unlimitStorage`権限を要求します。
+2. 利用目的
+    - 読み取った問題文情報は、テスト入力自動設定や実行制限の初期値反映など、本拡張機能が持つ機能のためにのみ利用します。
+    - ローカル保存情報は、言語設定・コード自動保存の復元にのみ利用します。
+3. 送信・共有について
+    - 取得・保存した情報は外部サーバや第三者への共有・送信を行いません。
+    - 個人情報の収集・保存は行っていません。
+4. ユーザーの権利
+    - ユーザーはブラウザの拡張機能設定からいつでも`LocalStorage`をクリアできます。
+
+本ポリシーは、拡張機能の更新に応じて随時改善します。
+本拡張機能に関するご質問・ご意見は、GitHubリポジトリのIssueや、開発者の連絡先までお知らせください。
+
+- GitHubリポジトリ: [AXT-Studio/Alcove](https://github.com/AXT-Studio/Alcove)
+- 開発者連絡先: `ayasaka.koto@axtech.dev`, [Twitter: @AXT_AyaKoto](https://x.com/AXT_AyaKoto)
+
 ---
 
 ## Developer Guide
@@ -178,6 +300,7 @@ vp exec wxt prepare
 一時的なアドオンの読み込みは`about:debugging#/runtime/this-firefox`から行えます。
 
 AMO申請時、審査担当者にビルド手順を伝達してください。
+(`wxt.config.ts`の`version`フィールドにある拡張機能のバージョンをちゃんと編集すること！)
 
 ```
 Requires: Vite+
