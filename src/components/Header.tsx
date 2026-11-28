@@ -134,43 +134,45 @@ function FileList() {
                             class="alcove-file-row"
                             aria-current={file.uuid === currentEditFile.value?.uuid ? "true" : undefined}
                         >
-                            <KindBadge kind={file.kind} />
-                            <LangBadge language={file.language} />
                             {editing ? (
-                                <input
-                                    class="alcove-input alcove-rename"
-                                    aria-label="File name"
-                                    value={draft}
-                                    autofocus
-                                    onInput={(event) => {
-                                        event.currentTarget.setCustomValidity("");
-                                        setDraft(event.currentTarget.value);
-                                    }}
-                                    onKeyDown={(event) => {
-                                        if (event.key === "Escape") {
-                                            event.stopPropagation();
-                                            skipBlur.current = true;
+                                <div class="alcove-file-edit">
+                                    <KindBadge kind={file.kind} />
+                                    <LangBadge language={file.language} />
+                                    <input
+                                        class="alcove-input alcove-rename"
+                                        aria-label="File name"
+                                        value={draft}
+                                        autofocus
+                                        onInput={(event) => {
+                                            event.currentTarget.setCustomValidity("");
+                                            setDraft(event.currentTarget.value);
+                                        }}
+                                        onKeyDown={(event) => {
+                                            if (event.key === "Escape") {
+                                                event.stopPropagation();
+                                                skipBlur.current = true;
+                                                setEditingId(null);
+                                            }
+                                            if (event.key === "Enter") {
+                                                event.preventDefault();
+                                                commit(event.currentTarget);
+                                            }
+                                        }}
+                                        onBlur={(event) => {
+                                            if (skipBlur.current) {
+                                                skipBlur.current = false;
+                                                return;
+                                            }
+                                            const name = event.currentTarget.value.trim();
+                                            if (!name || name === file.name) {
+                                                setEditingId(null);
+                                                return;
+                                            }
+                                            renameFile(file.uuid, name);
                                             setEditingId(null);
-                                        }
-                                        if (event.key === "Enter") {
-                                            event.preventDefault();
-                                            commit(event.currentTarget);
-                                        }
-                                    }}
-                                    onBlur={(event) => {
-                                        if (skipBlur.current) {
-                                            skipBlur.current = false;
-                                            return;
-                                        }
-                                        const name = event.currentTarget.value.trim();
-                                        if (!name || name === file.name) {
-                                            setEditingId(null);
-                                            return;
-                                        }
-                                        renameFile(file.uuid, name);
-                                        setEditingId(null);
-                                    }}
-                                />
+                                        }}
+                                    />
+                                </div>
                             ) : (
                                 <button
                                     type="button"
@@ -181,7 +183,9 @@ function FileList() {
                                         document.getElementById("axt-alcove-file-trigger")?.focus();
                                     }}
                                 >
-                                    {file.name}
+                                    <KindBadge kind={file.kind} />
+                                    <LangBadge language={file.language} />
+                                    <span class="alcove-file-name">{file.name}</span>
                                 </button>
                             )}
                             <button

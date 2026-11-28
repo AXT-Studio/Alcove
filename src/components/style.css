@@ -585,10 +585,10 @@
 
 #axt-alcove-app .alcove-file-row {
     display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 6px;
-    padding: 3px 4px 3px 7px;
+    padding-inline-end: 4px;
     border-radius: 4px;
     border-inline-start: 2px solid transparent;
     transition: background-color 100ms ease;
@@ -605,21 +605,28 @@
     border-inline-start-color: var(--accent);
 }
 
+#axt-alcove-app .alcove-file-open,
+#axt-alcove-app .alcove-file-edit {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-inline-size: 0;
+    min-block-size: 34px;
+    padding: 3px 0 3px 7px;
+}
+
 #axt-alcove-app .alcove-file-open {
+    inline-size: 100%;
+    align-self: stretch;
+    padding-inline-end: 2px;
     border: 0;
+    border-radius: 3px;
     background: transparent;
     text-align: start;
-    min-block-size: 28px;
-    padding-inline: 2px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 13px;
-    font-weight: 500;
 }
 
 #axt-alcove-app .alcove-rename {
-    inline-size: 100%;
+    flex: 1;
     block-size: 26px;
     min-block-size: 26px;
 }
@@ -1324,7 +1331,8 @@
     #axt-alcove-app .alcove-input,
     #axt-alcove-app .alcove-tab,
     #axt-alcove-app .alcove-choice,
-    #axt-alcove-app .alcove-check {
+    #axt-alcove-app .alcove-check,
+    #axt-alcove-app .alcove-file-open {
         min-block-size: 44px;
     }
 
