@@ -28,6 +28,15 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 > THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 > ```
 
+> [!TIP]
+> この拡張機能の制作では、AIによるコーディングを活用しています(人間が書いたコードも含まれています)。  
+> 制作で使用しているAIモデルとその使用経路は以下のとおりです。
+>
+> |        使用経路 | 使用モデル                                                |
+> | --------------: | :-------------------------------------------------------- |
+> |          Cursor | Grok 4.7 / Composer 2.5 / Gemini 4 Neon / Claude Opus 5.5 |
+> | Antigravity IDE | Gemini 4 Neon / Gemini 4 Hydrogen                         |
+
 ## Install
 
 - Chromium-based Browsers → [Chrome Web Store](<>)
