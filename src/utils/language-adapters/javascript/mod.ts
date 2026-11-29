@@ -5,9 +5,11 @@
 import type { LanguageAdapterInitSatisfies, LanguageAdapterRunSatisfies } from "@/utils/code-executor/protocol";
 import { WASI, File, OpenFile, PreopenDirectory, Directory, wasi, type Inode } from "@bjorn3/browser_wasi_shim";
 import shims from "virtual:qjs-shims";
+import { formatRuntimeError } from "./format-error";
 
 // init()からrun()にわたす実行コンテキスト (使い捨て)
 export type Ctx = {
+    code: string;
     wasi: WASI;
     stdoutFile: File;
     stderrFile: File;
@@ -70,7 +72,7 @@ export const init: LanguageAdapterInitSatisfies<Ctx> = async (code, { rootFolder
         });
         return {
             status: "ok",
-            ctx: { wasi: systemInterface, instance, enc, stderrFile, stdoutFile },
+            ctx: { code, wasi: systemInterface, instance, enc, stderrFile, stdoutFile },
         };
     } catch (error) {
         return {
@@ -82,7 +84,7 @@ export const init: LanguageAdapterInitSatisfies<Ctx> = async (code, { rootFolder
 
 // 実行
 export const run: LanguageAdapterRunSatisfies<Ctx> = async (ctx, stdin) => {
-    const { wasi, instance, enc, stdoutFile, stderrFile } = ctx;
+    const { code, wasi, instance, enc, stdoutFile, stderrFile } = ctx;
     const dec = new TextDecoder();
     // fds[0]は仮のファイルになっているので、stdinに置き換える
     wasi.fds[0] = new OpenFile(new File(enc.encode(stdin)));
@@ -97,9 +99,15 @@ export const run: LanguageAdapterRunSatisfies<Ctx> = async (ctx, stdin) => {
         // メモリ上限超過などのwasmトラップはwasi.start()が例外を吐くことでここに来る
         // 単純に終了コードが0じゃないときはtry節でthrowを書いているのでここに来る
         // いずれにせよREメッセージを返さなきゃいけないので、そうする
+        const rawStderr = dec.decode(stderrFile.data);
+        const message = rawStderr
+            ? formatRuntimeError(rawStderr, { jsCode: code })
+            : error instanceof Error
+              ? error.message
+              : JSON.stringify(error);
         return {
             status: "RE",
-            message: dec.decode(stderrFile.data) || (error instanceof Error ? error.message : JSON.stringify(error)),
+            message,
         };
     }
 };

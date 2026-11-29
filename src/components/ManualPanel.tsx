@@ -25,7 +25,7 @@ export function ManualPanel() {
     const judges = judgeFiles.value;
     return (
         <div class="alcove-manual">
-            <div class="alcove-manual-grid">
+            <div class={isError ? "alcove-manual-grid is-error" : "alcove-manual-grid"}>
                 <div class="alcove-manual-field">
                     <label class="alcove-label" for="axt-alcove-testcase">
                         Testcase
@@ -67,6 +67,7 @@ export function ManualPanel() {
                                 : "alcove-textarea alcove-readonly"
                         }
                         readOnly
+                        wrap={isError ? "off" : undefined}
                         value={isError ? manualError.value : manualActual.value}
                         spellcheck={false}
                     />

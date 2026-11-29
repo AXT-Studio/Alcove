@@ -19,6 +19,7 @@
     },
     "dependencies": {
         "@bjorn3/browser_wasi_shim": "^0.4.2",
+        "@jridgewell/trace-mapping": "^0.3.31",
         "@preact/signals": "^2.11.4",
         "@tsrs/wasm": "7.1.0-beta.tsrs3",
         "lucide-preact": "^1.76.0",

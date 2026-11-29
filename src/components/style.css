@@ -1242,10 +1242,31 @@
     min-block-size: 0;
 }
 
+#axt-alcove-app .alcove-manual-grid.is-error {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+#axt-alcove-app .alcove-manual-grid.is-error .alcove-manual-field:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+#axt-alcove-app .alcove-manual-grid.is-error .alcove-manual-field:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+#axt-alcove-app .alcove-manual-grid.is-error .alcove-manual-field:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1 / -1;
+}
+
 #axt-alcove-app .alcove-manual-field {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-inline-size: 0;
     min-block-size: 0;
 }
 
@@ -1260,7 +1281,7 @@
     background: var(--surface);
     color: var(--fg);
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.45;
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     transition: border-color 120ms ease;
@@ -1277,7 +1298,9 @@
 }
 
 #axt-alcove-app .alcove-textarea.alcove-readonly.is-error {
-    overflow-wrap: anywhere;
+    white-space: pre;
+    overflow-x: auto;
+    overflow-wrap: normal;
 }
 
 #axt-alcove-app .alcove-textarea.alcove-readonly.is-CE {
