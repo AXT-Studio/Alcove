@@ -289,6 +289,9 @@ vp check --fix
 vp fmt         # format only
 vp lint        # lint only
 
+# Test
+vp test
+
 # ビルド
 vp run build:chrome
 vp run build:firefox
@@ -301,8 +304,6 @@ vp run zip:firefox
 vp run postinstall
 vp exec wxt prepare
 ```
-
-まだないですが、今後テストを書く場合は[`vp test`](https://viteplus.dev/guide/test)を使います。
 
 ### Firefox版開発・提出時の諸注意
 
