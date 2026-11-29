@@ -15,7 +15,8 @@
         "zip:chrome": "wxt zip",
         "zip:firefox": "wxt zip -b firefox",
         "postinstall": "wxt prepare",
-        "prepare": "vp config"
+        "prepare": "vp config",
+        "typecheck:tsc": "tsc --noEmit"
     },
     "dependencies": {
         "@bjorn3/browser_wasi_shim": "^0.4.2",
