@@ -1,4 +1,4 @@
-export const supportedLanguages = ["plaintext", "brainfuck", "javascript", "typescript"] as const;
+export const supportedLanguages = ["plaintext", "brainfuck", "javascript", "typescript", "python"] as const;
 
 export type SupportedLanguages = (typeof supportedLanguages)[number];
 

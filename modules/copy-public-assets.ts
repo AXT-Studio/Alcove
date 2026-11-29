@@ -21,6 +21,26 @@ const internalPublicAssets: InternalPublicAsset[] = [
         nodeModulesPath: "node_modules/@tsrs/wasm/tsrs.wasm",
         relativeDest: "wasm/tsrs.wasm",
     },
+    {
+        nodeModulesPath: "node_modules/pyodide/pyodide.mjs",
+        relativeDest: "pyodide/pyodide.mjs",
+    },
+    {
+        nodeModulesPath: "node_modules/pyodide/pyodide.asm.mjs",
+        relativeDest: "pyodide/pyodide.asm.mjs",
+    },
+    {
+        nodeModulesPath: "node_modules/pyodide/pyodide.asm.wasm",
+        relativeDest: "pyodide/pyodide.asm.wasm",
+    },
+    {
+        nodeModulesPath: "node_modules/pyodide/pyodide-lock.json",
+        relativeDest: "pyodide/pyodide-lock.json",
+    },
+    {
+        nodeModulesPath: "node_modules/pyodide/python_stdlib.zip",
+        relativeDest: "pyodide/python_stdlib.zip",
+    },
 ];
 
 // ----------------------------------------------------------------

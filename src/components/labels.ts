@@ -5,6 +5,7 @@ export const languageLabel: Record<SupportedLanguages, string> = {
     brainfuck: "Brainfuck",
     javascript: "JavaScript",
     typescript: "TypeScript",
+    python: "Python",
 };
 
 export const verdictLabel = {

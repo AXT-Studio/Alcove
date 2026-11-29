@@ -6,7 +6,7 @@
 A browser extension that adds a self-contained code editor and tester directly to competitive programming problem pages.
 
 - Supported Browsers: Chromium-based or Firefox-based browsers
-- Supported Languages: TypeScript, JavaScript, Brainfuck, Text
+- Supported Languages: TypeScript, JavaScript, Python, Brainfuck, Text
 - Supported Websites: AtCoder
 
 ## License
@@ -198,6 +198,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 | ---------: | :------------: | :--------------: | :----------: | :------: |
 | TypeScript |       ✅️       |        ✅️        |      ✅️      |    ✅️    |
 | JavaScript |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
+|     Python |       ✅️       |        ✅️        |      ❌️      |    ❌️    |
 |  Brainfuck |       ✅️       |        ✅️        |      ❌️      |    ➖️    |
 |  Plaintext |       ✅️       |        ➖️        |      ➖️      |    ➖️    |
 
@@ -223,6 +224,21 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
     - AtCoder: `JavaScript (Bun 1.2.21)`, `JavaScript (Node.js 22.19.0)`
 - 制約
     - TypeScriptとほぼ同様です。TypeScriptの“制約”を参照してください
+
+#### Python
+
+- Alcove内実行方法: [`Pyodide`](https://github.com/pyodide/pyodide) (`314.0.8` / Python 3.14.2)
+- 想定ジャッジ
+    - AtCoder: `Python (CPython 3.13.7)`, `Python (PyPy 3.11-v7.3.20)`
+- 制約
+    - 実行環境が Python 3.14.2 ベースのため、想定ジャッジ (CPython 3.13.7 / PyPy 3.11) と一部の言語仕様やエラー表記に差異がある場合があります
+    - 利用可能な外部ライブラリは以下に限定されます
+        - `ac-library-python` (`atcoder`)
+        - `sortedcontainers`
+        - `more-itertools` (`more_itertools`)
+        - `numpy`
+    - 巨大な整数の文字列変換制限は解除済みです (`sys.set_int_max_str_digits(0)`)
+    - ネットワーク通信やローカルファイルI/Oなど、ブラウザサンドボックス外の機能は利用できません
 
 #### Brainfuck
 

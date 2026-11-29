@@ -25,6 +25,30 @@ const externalPublicAssets: ExternalPublicAsset[] = [
         localPath: ".build_cache/wasm/qjs.wasm",
         relativeDest: "wasm/qjs.wasm",
     },
+    {
+        url: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+        sha256: "a292c1f5d7d8a2208cd5e94fc467604c131cabcd2fc14fed6eefde121e7fabdf",
+        localPath: ".build_cache/pyodide/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+        relativeDest: "pyodide/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+    },
+    {
+        url: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/sortedcontainers-2.4.0-py2.py3-none-any.whl",
+        sha256: "48fd2a467d25069008ff7195db0ed1767d9bad14d1d45e54cfbe95d26ff3b596",
+        localPath: ".build_cache/pyodide/sortedcontainers-2.4.0-py2.py3-none-any.whl",
+        relativeDest: "pyodide/sortedcontainers-2.4.0-py2.py3-none-any.whl",
+    },
+    {
+        url: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/more_itertools-11.0.1-py3-none-any.whl",
+        sha256: "f969b7b2dac6c78a527430279d5a56fc7ef61c2ccd2b4f0e817c3d79e3894ba0",
+        localPath: ".build_cache/pyodide/more_itertools-11.0.1-py3-none-any.whl",
+        relativeDest: "pyodide/more_itertools-11.0.1-py3-none-any.whl",
+    },
+    {
+        url: "https://files.pythonhosted.org/packages/04/a5/2327a9e3e9c311d6caa56e05d0ed656a986160eb961f99cc09962045c0e4/ac_library_python-0.1.0-py3-none-any.whl",
+        sha256: "569cdaf4837e9b820c867b1c7546483542e0e08c8a2732b5fefa11aa917d1d9d",
+        localPath: ".build_cache/pyodide/ac_library_python-0.1.0-py3-none-any.whl",
+        relativeDest: "pyodide/ac_library_python-0.1.0-py3-none-any.whl",
+    },
 ];
 
 // ----------------------------------------------------------------

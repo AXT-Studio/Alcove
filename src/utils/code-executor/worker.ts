@@ -15,6 +15,7 @@ import * as plaintext from "@/utils/language-adapters/plaintext/mod";
 import * as brainfuck from "@/utils/language-adapters/brainfuck/mod";
 import * as javascript from "@/utils/language-adapters/javascript/mod";
 import * as typescript from "@/utils/language-adapters/typescript/mod";
+import * as python from "@/utils/language-adapters/python/mod";
 
 // ----------------------------------------------------------------
 // Language Adapters Moduleの選択
@@ -33,6 +34,8 @@ const getModule = (language: SupportedLanguages) => {
             return typescript;
         case "javascript":
             return javascript;
+        case "python":
+            return python;
         case "brainfuck":
             return brainfuck;
         default:
