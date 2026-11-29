@@ -54,6 +54,7 @@ const languageSelectElementSearchQuery: Record<SupportedLanguages, RegExp> = {
     typescript: /TypeScript 5.9 \(tsc 5.9.2 \(Bun 1.2.21\)\)/,
     python: /Python \(CPython 3.13.7\)/,
     lua: /Lua \(Lua 5\.4\.7\)/,
+    ruby: /Ruby \(CRuby 3\.4\.5\)/,
 };
 
 /** コードの提出、あるいはその準備を行います。成功したらtrue、失敗したらfalseで解決します */

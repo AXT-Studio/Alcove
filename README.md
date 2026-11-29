@@ -6,7 +6,7 @@
 A browser extension that adds a self-contained code editor and tester directly to competitive programming problem pages.
 
 - Supported Browsers: Chromium-based or Firefox-based browsers
-- Supported Languages: TypeScript, JavaScript, Python, Lua, Brainfuck, Text
+- Supported Languages: TypeScript, JavaScript, Python, Lua, Ruby, Brainfuck, Text
 - Supported Websites: AtCoder
 
 ## License
@@ -200,6 +200,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 | JavaScript |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
 |     Python |       ✅️       |        ✅️        |      ❌️      |    ❌️    |
 |        Lua |       ✅️       |        ✅️        |      ❌️      |    ❌️    |
+|       Ruby |       ✅️       |        ✅️        |      ❌️      |    ❌️    |
 |  Brainfuck |       ✅️       |        ✅️        |      ❌️      |    ➖️    |
 |  Plaintext |       ✅️       |        ➖️        |      ➖️      |    ➖️    |
 
@@ -251,6 +252,21 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
     - `io.popen` は未サポート、`os.execute`・`os.tmpname`・`io.tmpfile` は失敗を返します
     - ネットワーク通信やローカルファイルI/Oなど、ブラウザサンドボックス外の機能は利用できません
     - 極端に深い C スタック再帰（`pcall` やメタメソッドの多重ネスト等）はスタックサイズ制限（16MiB）により動作しないことがあります
+
+#### Ruby
+
+- Alcove内実行方法: [`ruby.wasm`](https://github.com/ruby/ruby.wasm) (`@ruby/3.4-wasm-wasi` `2.10.1` / CRuby 3.4.1)
+- 想定ジャッジ
+    - AtCoder: `Ruby (CRuby 3.4.5)`
+- 制約
+    - 実行環境が CRuby 3.4.1 ベースのため、想定ジャッジ (CRuby 3.4.5) と一部のパッチレベルの挙動やエラー表記に差異がある場合があります
+    - 利用可能な外部ライブラリ（gem）は純 Ruby 実装の以下に限定されます（`rbtree`, `sorted_set`, `bit_utils`, `or-tools` などの C 拡張 gem や、`bigdecimal` など一部 C 拡張を含むライブラリは利用できません）
+        - `ac-library-rb` (`1.2.0`)
+        - `sorted_containers` (`1.1.0`)
+        - `bitarray` (`1.3.1`)
+        - `rgl` (`0.6.6`, 依存 gem の `pairing_heap` / `stream` を含む)
+        - `faster_prime` (`1.0.2`)
+    - スレッド（`Thread`, `Timeout` 等）やネットワーク通信、ローカルファイルI/O、外部プロセス実行など、ブラウザ／WASI サンドボックス外の機能は利用できません
 
 #### Brainfuck
 

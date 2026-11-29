@@ -17,6 +17,7 @@ import * as javascript from "@/utils/language-adapters/javascript/mod";
 import * as typescript from "@/utils/language-adapters/typescript/mod";
 import * as python from "@/utils/language-adapters/python/mod";
 import * as lua from "@/utils/language-adapters/lua/mod";
+import * as ruby from "@/utils/language-adapters/ruby/mod";
 
 // ----------------------------------------------------------------
 // Language Adapters Moduleの選択
@@ -39,6 +40,8 @@ const getModule = (language: SupportedLanguages) => {
             return python;
         case "lua":
             return lua;
+        case "ruby":
+            return ruby;
         case "brainfuck":
             return brainfuck;
         default:

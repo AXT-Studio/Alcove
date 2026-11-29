@@ -9,6 +9,7 @@ export const autoFoldRules: Record<SupportedLanguages, RegExp[]> = {
     javascript: [CLASS_DECLARATION_PATTERN, FUNCTION_DECLARATION_PATTERN],
     python: [],
     lua: [],
+    ruby: [],
     brainfuck: [],
     plaintext: [],
 };

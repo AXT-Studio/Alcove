@@ -19,6 +19,7 @@ const fileExtension: Record<SupportedLanguages, string> = {
     javascript: "js",
     python: "py",
     lua: "lua",
+    ruby: "rb",
     plaintext: "txt",
     brainfuck: "bf",
 };
