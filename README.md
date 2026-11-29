@@ -214,6 +214,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
     - ECMAScript 2025仕様に含まれないメソッドは使用できないことが多いです
     - AtCoderジャッジ環境で使える各種ライブラリ(`data-structure-typed`, `immutable`, `lodash`, `mathjs`, `tstl`)は使えません
     - 深い再帰が必要なコードは(コールスタックサイズの制限により)動作しないことがあります
+    - 基本的な`WebAssembly`は使用できます
 
 #### JavaScript
 
