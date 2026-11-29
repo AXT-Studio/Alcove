@@ -1281,7 +1281,7 @@
     background: var(--surface);
     color: var(--fg);
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1.45;
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     transition: border-color 120ms ease;
