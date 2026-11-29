@@ -287,8 +287,9 @@ vp run dev:firefox
 # Format, Lint, Type-check
 vp check
 vp check --fix
-vp fmt         # format only
-vp lint        # lint only
+vp fmt               # format only
+vp lint              # lint only
+vp run typecheck:tsc # type-check using tsc
 
 # Test
 vp test
