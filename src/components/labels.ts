@@ -7,6 +7,7 @@ export const languageLabel: Record<SupportedLanguages, string> = {
     typescript: "TypeScript",
     python: "Python",
     lua: "Lua",
+    ruby: "Ruby",
 };
 
 export const verdictLabel = {

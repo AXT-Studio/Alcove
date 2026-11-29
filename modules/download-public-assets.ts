@@ -32,6 +32,12 @@ const externalPublicAssets: ExternalPublicAsset[] = [
         relativeDest: "wasm/lua.wasm",
     },
     {
+        url: "https://cdn.jsdelivr.net/npm/@ruby/3.4-wasm-wasi@2.10.1/dist/ruby+stdlib.wasm",
+        sha256: "4b814fc9d13505ea5b4c1f3bd3a7cc7ccca137f551196b9b21f0a7caf9cc5878",
+        localPath: ".build_cache/wasm/ruby+stdlib.wasm",
+        relativeDest: "wasm/ruby+stdlib.wasm",
+    },
+    {
         url: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
         sha256: "a292c1f5d7d8a2208cd5e94fc467604c131cabcd2fc14fed6eefde121e7fabdf",
         localPath: ".build_cache/pyodide/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
