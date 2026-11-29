@@ -699,7 +699,7 @@ function totalTime(time: { gen: number; sol: number; ref: number; jdg: number })
         .reduce((sum, part) => sum + part, 0);
 }
 
-function isKind(value: unknown): value is Kind {
+export function isKind(value: unknown): value is Kind {
     return value === "Input" || value === "Solve" || value === "Judge";
 }
 

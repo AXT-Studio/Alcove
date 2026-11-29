@@ -1,11 +1,11 @@
 export const supportedLanguages = [
-    "plaintext",
-    "brainfuck",
-    "javascript",
     "typescript",
+    "javascript",
     "python",
     "lua",
     "ruby",
+    "plaintext",
+    "brainfuck",
 ] as const;
 
 export type SupportedLanguages = (typeof supportedLanguages)[number];

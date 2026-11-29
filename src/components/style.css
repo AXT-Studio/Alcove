@@ -662,6 +662,12 @@
     background: var(--chrome);
 }
 
+#axt-alcove-app .alcove-add-file-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
 #axt-alcove-app .alcove-settings-form {
     display: grid;
     gap: 10px;
@@ -674,12 +680,6 @@
     color: var(--fg);
 }
 
-#axt-alcove-app .alcove-fieldset {
-    display: grid;
-    gap: 5px;
-}
-
-#axt-alcove-app .alcove-legend,
 #axt-alcove-app .alcove-label {
     font-size: 11.5px;
     font-weight: 500;
@@ -689,62 +689,11 @@
 #axt-alcove-app .alcove-field {
     display: grid;
     gap: 5px;
+    min-inline-size: 0;
 }
 
-#axt-alcove-app .alcove-choices {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
-    gap: 6px;
-}
-
-#axt-alcove-app .alcove-choice {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-block-size: 28px;
-    padding-inline: 10px;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    background: var(--surface);
-    color: var(--muted);
-    cursor: pointer;
-    font-size: 12.5px;
-    font-weight: 500;
-    transition:
-        border-color 120ms ease,
-        background-color 120ms ease,
-        color 120ms ease,
-        box-shadow 120ms ease;
-}
-
-#axt-alcove-app .alcove-choice input[type="radio"] {
-    position: absolute;
-    opacity: 0;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: 0;
-    pointer-events: none;
-}
-
-@media (hover: hover) {
-    #axt-alcove-app .alcove-choice:hover {
-        border-color: var(--line-strong);
-        background: var(--surface-hover);
-        color: var(--fg);
-    }
-}
-
-#axt-alcove-app .alcove-choice:has(input:checked) {
-    border-color: var(--accent);
-    box-shadow: inset 0 0 0 1px var(--accent);
-    background: var(--accent-soft);
-    color: var(--fg);
-}
-
-#axt-alcove-app .alcove-choice:has(input:focus-visible) {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+#axt-alcove-app .alcove-field > .alcove-select {
+    inline-size: 100%;
 }
 
 #axt-alcove-app .alcove-check {
@@ -1379,7 +1328,6 @@
     #axt-alcove-app .alcove-select,
     #axt-alcove-app .alcove-input,
     #axt-alcove-app .alcove-tab,
-    #axt-alcove-app .alcove-choice,
     #axt-alcove-app .alcove-check,
     #axt-alcove-app .alcove-file-open {
         min-block-size: 44px;
@@ -1421,8 +1369,7 @@
     #axt-alcove-app .alcove-float,
     #axt-alcove-app .alcove-dialog[open],
     #axt-alcove-app .alcove-verdict,
-    #axt-alcove-app .alcove-pill,
-    #axt-alcove-app .alcove-choice {
+    #axt-alcove-app .alcove-pill {
         background: ButtonFace;
         color: ButtonText;
         border-color: ButtonText;
@@ -1432,8 +1379,7 @@
         color: CanvasText;
     }
 
-    #axt-alcove-app .alcove-btn.alcove-primary,
-    #axt-alcove-app .alcove-choice:has(input:checked) {
+    #axt-alcove-app .alcove-btn.alcove-primary {
         background: Highlight;
         color: HighlightText;
         border-color: Highlight;

@@ -11,6 +11,7 @@ import {
     editorFontSize,
     editorWrapWord,
     files,
+    isKind,
     pendingDeleteFile,
     pendingDeleteId,
     renameFile,
@@ -264,42 +265,50 @@ function AddFileForm(props: { onCancel: () => void; onAdded: () => void }) {
 
     return (
         <form class="alcove-add-file" onSubmit={onSubmit}>
-            <fieldset class="alcove-fieldset">
-                <legend class="alcove-legend">Kind</legend>
-                <div class="alcove-choices">
-                    {kinds.map((item) => (
-                        <label class="alcove-choice" for={`axt-alcove-kind-${item}`}>
-                            <input
-                                id={`axt-alcove-kind-${item}`}
-                                type="radio"
-                                name="axt-alcove-kind"
-                                value={item}
-                                checked={kind === item}
-                                onChange={() => setKind(item)}
-                            />
-                            <span>{item}</span>
-                        </label>
-                    ))}
+            <div class="alcove-add-file-row">
+                <div class="alcove-field">
+                    <label class="alcove-label" for="axt-alcove-new-kind">
+                        Kind
+                    </label>
+                    <select
+                        id="axt-alcove-new-kind"
+                        name="kind"
+                        class="alcove-select"
+                        value={kind}
+                        onChange={(event) => {
+                            const value = event.currentTarget.value;
+                            if (isKind(value)) setKind(value);
+                        }}
+                    >
+                        {kinds.map((item) => (
+                            <option key={item} value={item}>
+                                {item}
+                            </option>
+                        ))}
+                    </select>
                 </div>
-            </fieldset>
-            <fieldset class="alcove-fieldset">
-                <legend class="alcove-legend">Language</legend>
-                <div class="alcove-choices">
-                    {supportedLanguages.map((item) => (
-                        <label class="alcove-choice" for={`axt-alcove-lang-${item}`}>
-                            <input
-                                id={`axt-alcove-lang-${item}`}
-                                type="radio"
-                                name="axt-alcove-language"
-                                value={item}
-                                checked={language === item}
-                                onChange={() => setLanguage(item)}
-                            />
-                            <span>{languageLabel[item]}</span>
-                        </label>
-                    ))}
+                <div class="alcove-field">
+                    <label class="alcove-label" for="axt-alcove-new-language">
+                        Language
+                    </label>
+                    <select
+                        id="axt-alcove-new-language"
+                        name="language"
+                        class="alcove-select"
+                        value={language}
+                        onChange={(event) => {
+                            const value = event.currentTarget.value;
+                            if (isSupportedLanguage(value)) setLanguage(value);
+                        }}
+                    >
+                        {supportedLanguages.map((item) => (
+                            <option key={item} value={item}>
+                                {languageLabel[item]}
+                            </option>
+                        ))}
+                    </select>
                 </div>
-            </fieldset>
+            </div>
             <div class="alcove-field">
                 <label class="alcove-label" for="axt-alcove-new-name">
                     Name
@@ -307,6 +316,7 @@ function AddFileForm(props: { onCancel: () => void; onAdded: () => void }) {
                 <input
                     ref={nameRef}
                     id="axt-alcove-new-name"
+                    name="name"
                     class="alcove-input"
                     required
                     autofocus
