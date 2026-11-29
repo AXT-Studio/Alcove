@@ -5,74 +5,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="color-scheme" content="light dark" />
         <title>Code editor</title>
-        <style>
-            :root {
-                color-scheme: light dark;
-                background: #ffffff;
-                --alcove-menu-bg: #ffffff;
-                --alcove-menu-fg: #1f1f1f;
-                --alcove-menu-border: #d4d4d8;
-                --alcove-menu-separator: #e4e4e7;
-                --alcove-menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-            }
-            @media (prefers-color-scheme: dark) {
-                :root {
-                    background: #1e1e1e;
-                    --alcove-menu-bg: #252526;
-                    --alcove-menu-fg: #e4e4e7;
-                    --alcove-menu-border: #3f3f46;
-                    --alcove-menu-separator: #3f3f46;
-                    --alcove-menu-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-                }
-            }
-            @supports (color: light-dark(white, black)) {
-                :root {
-                    background: light-dark(#ffffff, #1e1e1e);
-                    --alcove-menu-bg: light-dark(#ffffff, #252526);
-                    --alcove-menu-fg: light-dark(#1f1f1f, #e4e4e7);
-                    --alcove-menu-border: light-dark(#d4d4d8, #3f3f46);
-                    --alcove-menu-separator: light-dark(#e4e4e7, #3f3f46);
-                    --alcove-menu-shadow: light-dark(
-                        0 8px 24px rgba(0, 0, 0, 0.16),
-                        0 10px 28px rgba(0, 0, 0, 0.55)
-                    );
-                }
-            }
-            html,
-            body,
-            #editor {
-                margin: 0;
-                padding: 0;
-                width: 100%;
-                height: 100%;
-                overflow: hidden;
-                background: transparent;
-            }
-            /* Ensure Monaco's right-click context menu always has an opaque surface */
-            .context-view.monaco-menu-container,
-            .context-view.monaco-menu-container > .monaco-scrollable-element,
-            .context-view.monaco-menu-container .monaco-menu {
-                background-color: var(--vscode-menu-background, var(--alcove-menu-bg)) !important;
-                color: var(--vscode-menu-foreground, var(--alcove-menu-fg));
-            }
-            .context-view.monaco-menu-container {
-                border: 1px solid var(--vscode-menu-border, var(--alcove-menu-border)) !important;
-                box-shadow: var(--alcove-menu-shadow) !important;
-                border-radius: 6px !important;
-            }
-            .context-view.monaco-menu-container
-                .monaco-menu
-                .monaco-action-bar.vertical
-                .action-label.separator {
-                border-bottom-color: var(
-                    --vscode-menu-separatorBackground,
-                    var(--alcove-menu-separator)
-                );
-            }
-        </style>
+        <link rel="stylesheet" href="./style.css" />
     </head>
     <body>
-        <div id="editor"></div>
+        <div id="editor" class="monaco-component"></div>
         <script type="module" src="./main.ts"></script>
     </body>
 </html>
