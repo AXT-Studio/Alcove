@@ -8,6 +8,7 @@ export const autoFoldRules: Record<SupportedLanguages, RegExp[]> = {
     typescript: [CLASS_DECLARATION_PATTERN, FUNCTION_DECLARATION_PATTERN],
     javascript: [CLASS_DECLARATION_PATTERN, FUNCTION_DECLARATION_PATTERN],
     python: [],
+    lua: [],
     brainfuck: [],
     plaintext: [],
 };

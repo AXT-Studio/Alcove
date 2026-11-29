@@ -33,6 +33,7 @@ A browser extension that adds a self-contained code editor and tester directly t
                     matches: ["https://atcoder.jp/*"],
                     resources: [
                         "/wasm/qjs.wasm",
+                        "/wasm/lua.wasm",
                         "/pyodide/pyodide.mjs",
                         "/pyodide/pyodide.asm.mjs",
                         "/pyodide/pyodide.asm.wasm",
