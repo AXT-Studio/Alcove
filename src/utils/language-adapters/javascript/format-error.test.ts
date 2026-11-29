@@ -5,6 +5,7 @@ import { tsc } from "@tsrs/wasm";
 import * as esbuild from "esbuild";
 import { describe, expect, it } from "vite-plus/test";
 import { formatCodeFrame, formatRuntimeError, utf8ByteColToUtf16Col } from "./format-error";
+import { createHostWasmBridge } from "./host-wasm";
 
 describe("utf8ByteColToUtf16Col", () => {
     it("handles ASCII, fullwidth CJK, and surrogate-pair emoji", () => {
@@ -242,7 +243,12 @@ describe("formatRuntimeError (TypeScript with @tsrs/wasm sourceMap + qjs.wasm)",
             [],
             [new OpenFile(new File([])), new OpenFile(stdoutFile), new OpenFile(stderrFile), fsRoot],
         );
-        const instance = await WebAssembly.instantiate(qjsMod, { wasi_snapshot_preview1: sys.wasiImport });
+        const hostWasm = createHostWasmBridge();
+        const instance = await WebAssembly.instantiate(qjsMod, {
+            wasi_snapshot_preview1: sys.wasiImport,
+            host_wasm: hostWasm.imports,
+        });
+        hostWasm.bindMemory(instance.exports.memory as WebAssembly.Memory);
         try {
             sys.start(instance as any);
         } catch {

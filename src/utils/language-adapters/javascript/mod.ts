@@ -6,6 +6,7 @@ import type { LanguageAdapterInitSatisfies, LanguageAdapterRunSatisfies } from "
 import { WASI, File, OpenFile, PreopenDirectory, Directory, wasi, type Inode } from "@bjorn3/browser_wasi_shim";
 import shims from "virtual:qjs-shims";
 import { formatRuntimeError } from "./format-error";
+import { createHostWasmBridge } from "./host-wasm";
 
 // init()からrun()にわたす実行コンテキスト (使い捨て)
 export type Ctx = {
@@ -65,11 +66,14 @@ export const init: LanguageAdapterInitSatisfies<Ctx> = async (code, { rootFolder
         ];
         const args = ["qjs.wasm", "--shim-dir", "/shims", "/main.js"];
         const systemInterface = new WASI(args, [], fds);
+        const hostWasm = createHostWasmBridge();
         const wasmUrl = `${rootFolderPath}/wasm/qjs.wasm`;
         const res = await fetch(wasmUrl);
         const { instance } = await WebAssembly.instantiateStreaming(res, {
             wasi_snapshot_preview1: systemInterface.wasiImport,
+            host_wasm: hostWasm.imports,
         });
+        hostWasm.bindMemory(instance.exports.memory as WebAssembly.Memory);
         return {
             status: "ok",
             ctx: { code, wasi: systemInterface, instance, enc, stderrFile, stdoutFile },

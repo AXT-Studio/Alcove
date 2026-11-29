@@ -20,8 +20,8 @@ import { defineWxtModule } from "wxt/modules";
 
 const externalPublicAssets: ExternalPublicAsset[] = [
     {
-        url: "https://github.com/AXT-AyaKoto/quickjs-ng-wasi/releases/download/v0.1.0/qjs.wasm",
-        sha256: "77dabfaf11f743a5172ed0b034b5fa5698965c2b1d93e1575ebaffd118eaadf2",
+        url: "https://github.com/AXT-AyaKoto/quickjs-ng-wasi/releases/download/v0.2.1/qjs-host-wasm.wasm",
+        sha256: "b1436f9d5508cbaaa46cd692b24a0f80289e0bcf226bf5d2a96379a3aa92af0a",
         localPath: ".build_cache/wasm/qjs.wasm",
         relativeDest: "wasm/qjs.wasm",
     },

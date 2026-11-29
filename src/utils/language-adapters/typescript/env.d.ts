@@ -123,6 +123,70 @@ declare class DOMException extends Error {
     static readonly DATA_CLONE_ERR: 25;
 }
 
+declare namespace WebAssembly {
+    type BufferSource = ArrayBufferView | ArrayBuffer;
+    type ImportExportKind = "function" | "table" | "memory" | "global";
+    type ExportValue = Function;
+    type Exports = Record<string, ExportValue>;
+    type Imports = Record<string, Record<string, unknown>>;
+
+    interface ModuleExportDescriptor {
+        kind: ImportExportKind;
+        name: string;
+    }
+
+    interface ModuleImportDescriptor {
+        kind: ImportExportKind;
+        module: string;
+        name: string;
+    }
+
+    interface WebAssemblyInstantiatedSource {
+        instance: Instance;
+        module: Module;
+    }
+
+    /** Indicates an error during WebAssembly decoding or validation. */
+    class CompileError extends Error {
+        constructor(message?: string);
+    }
+
+    /** Indicates an error during WebAssembly module instantiation. */
+    class LinkError extends Error {
+        constructor(message?: string);
+    }
+
+    /** Indicates an error thrown whenever WebAssembly specifies a trap. */
+    class RuntimeError extends Error {
+        constructor(message?: string);
+    }
+
+    /** Represents a compiled WebAssembly module. */
+    class Module {
+        constructor(bytes: BufferSource);
+        static exports(moduleObject: Module): ModuleExportDescriptor[];
+        static imports(moduleObject: Module): ModuleImportDescriptor[];
+    }
+
+    /** Represents a stateful, executable instance of a WebAssembly module. */
+    class Instance {
+        constructor(module: Module, importObject?: Imports);
+        readonly exports: Exports;
+    }
+
+    /** Validates a typed array of WebAssembly binary code. */
+    function validate(bytes: BufferSource): boolean;
+
+    /** Compiles a WebAssembly.Module from a BufferSource asynchronously. */
+    function compile(bytes: BufferSource): Promise<Module>;
+
+    /** Compiles and instantiates WebAssembly code from a BufferSource asynchronously. */
+    function instantiate(bytes: BufferSource, importObject?: Imports): Promise<WebAssemblyInstantiatedSource>;
+
+    /** Instantiates a compiled WebAssembly.Module asynchronously. */
+    function instantiate(moduleObject: Module, importObject?: Imports): Promise<Instance>;
+}
+
 // ----------------------------------------------------------------
 // src/utils/language-adapters/javascript/shims/node/fs.ts
 // ----------------------------------------------------------------
