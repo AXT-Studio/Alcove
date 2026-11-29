@@ -56,7 +56,7 @@ const processStderrWrite = (str: string) => {
     std.err.puts(str);
 };
 
-const bunFile = (_path: '"/dev/stdin"'): { text: () => string } => {
+const bunFile = (_path: "/dev/stdin"): { text: () => string } => {
     const stdin = std.in.readAsString();
     return { text: () => stdin };
 };
