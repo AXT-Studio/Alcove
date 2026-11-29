@@ -26,6 +26,12 @@ const externalPublicAssets: ExternalPublicAsset[] = [
         relativeDest: "wasm/qjs.wasm",
     },
     {
+        url: "https://github.com/AXT-AyaKoto/lua-wasi/releases/download/v0.1.0/lua.wasm",
+        sha256: "5ac5312cd59c1a1a4458be7189048f40d509fc72d427458548c68e4cff7ba999",
+        localPath: ".build_cache/wasm/lua.wasm",
+        relativeDest: "wasm/lua.wasm",
+    },
+    {
         url: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
         sha256: "a292c1f5d7d8a2208cd5e94fc467604c131cabcd2fc14fed6eefde121e7fabdf",
         localPath: ".build_cache/pyodide/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",

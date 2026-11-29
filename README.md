@@ -6,7 +6,7 @@
 A browser extension that adds a self-contained code editor and tester directly to competitive programming problem pages.
 
 - Supported Browsers: Chromium-based or Firefox-based browsers
-- Supported Languages: TypeScript, JavaScript, Python, Brainfuck, Text
+- Supported Languages: TypeScript, JavaScript, Python, Lua, Brainfuck, Text
 - Supported Websites: AtCoder
 
 ## License
@@ -199,6 +199,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 | TypeScript |       ✅️       |        ✅️        |      ✅️      |    ✅️    |
 | JavaScript |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
 |     Python |       ✅️       |        ✅️        |      ❌️      |    ❌️    |
+|        Lua |       ✅️       |        ✅️        |      ❌️      |    ❌️    |
 |  Brainfuck |       ✅️       |        ✅️        |      ❌️      |    ➖️    |
 |  Plaintext |       ✅️       |        ➖️        |      ➖️      |    ➖️    |
 
@@ -239,6 +240,17 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
         - `numpy`
     - 巨大な整数の文字列変換制限は解除済みです (`sys.set_int_max_str_digits(0)`)
     - ネットワーク通信やローカルファイルI/Oなど、ブラウザサンドボックス外の機能は利用できません
+
+#### Lua
+
+- Alcove内実行方法: [`AXT-AyaKoto/lua-wasi`](https://github.com/AXT-AyaKoto/lua-wasi) (Lua 5.4.7)
+- 想定ジャッジ
+    - AtCoder: `Lua (Lua 5.4.7)`
+- 制約
+    - 標準ライブラリのみ利用可能です（LuaJIT 独自機能や外部ライブラリは利用できません）
+    - `io.popen` は未サポート、`os.execute`・`os.tmpname`・`io.tmpfile` は失敗を返します
+    - ネットワーク通信やローカルファイルI/Oなど、ブラウザサンドボックス外の機能は利用できません
+    - 極端に深い C スタック再帰（`pcall` やメタメソッドの多重ネスト等）はスタックサイズ制限（16MiB）により動作しないことがあります
 
 #### Brainfuck
 
