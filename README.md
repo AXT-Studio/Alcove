@@ -369,6 +369,8 @@ README.md
     - `languageSelectElementSearchQuery`にAtCoderの言語選択欄と一致する正規表現を追加します
 - `src/entrypoints/monaco/autoFold.ts`
     - `autoFoldRules`に`<language>: []`を追加します (配列の要素は任意 (後述))
+- `README.md`
+    - [Supported Programming Languages](#supported-programming-languages)セクションに記述を追加してください
 
 実行にTypeScript以外のファイル(とくにwasmなど)を用いる場合、`javascript`の実装を参考にしてください。  
 とくに、以下に注意してください。
@@ -407,6 +409,8 @@ README.md
         - 例: AtCoderではページのロード完了から少し待たないとBootstrapの適用にUIが巻き込まれてしまうので、これを使った待機を行っています
 - `wxt.config.ts`
     - `web_accessible_resources`の`matches`に追加するサイトのオリジンを追加します
+- `README.md`
+    - [Supported Websites](#supported-websites)セクションに記述を追加してください
 
 ### 技術的補足
 
