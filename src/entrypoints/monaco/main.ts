@@ -17,6 +17,7 @@ self.MonacoEnvironment = {
 const fileExtension: Record<SupportedLanguages, string> = {
     typescript: "ts",
     javascript: "js",
+    python: "py",
     plaintext: "txt",
     brainfuck: "bf",
 };

@@ -7,6 +7,7 @@ const FUNCTION_DECLARATION_PATTERN = /^\s*function\s+(?!Main(?![\w$]))[^\s(<]+(?
 export const autoFoldRules: Record<SupportedLanguages, RegExp[]> = {
     typescript: [CLASS_DECLARATION_PATTERN, FUNCTION_DECLARATION_PATTERN],
     javascript: [CLASS_DECLARATION_PATTERN, FUNCTION_DECLARATION_PATTERN],
+    python: [],
     brainfuck: [],
     plaintext: [],
 };

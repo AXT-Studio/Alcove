@@ -31,7 +31,19 @@ A browser extension that adds a self-contained code editor and tester directly t
             web_accessible_resources: [
                 {
                     matches: ["https://atcoder.jp/*"],
-                    resources: ["/wasm/qjs.wasm", "monaco.html"],
+                    resources: [
+                        "/wasm/qjs.wasm",
+                        "/pyodide/pyodide.mjs",
+                        "/pyodide/pyodide.asm.mjs",
+                        "/pyodide/pyodide.asm.wasm",
+                        "/pyodide/pyodide-lock.json",
+                        "/pyodide/python_stdlib.zip",
+                        "/pyodide/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+                        "/pyodide/sortedcontainers-2.4.0-py2.py3-none-any.whl",
+                        "/pyodide/more_itertools-11.0.1-py3-none-any.whl",
+                        "/pyodide/ac_library_python-0.1.0-py3-none-any.whl",
+                        "monaco.html",
+                    ],
                 },
             ],
             browser_specific_settings: {

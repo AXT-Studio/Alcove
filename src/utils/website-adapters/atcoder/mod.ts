@@ -52,6 +52,7 @@ const languageSelectElementSearchQuery: Record<SupportedLanguages, RegExp> = {
     brainfuck: /Brainfuck \(Tritium 1.2.73\)/,
     javascript: /JavaScript \(Bun 1.2.21\)/,
     typescript: /TypeScript 5.9 \(tsc 5.9.2 \(Bun 1.2.21\)\)/,
+    python: /Python \(CPython 3.13.7\)/,
 };
 
 /** コードの提出、あるいはその準備を行います。成功したらtrue、失敗したらfalseで解決します */
