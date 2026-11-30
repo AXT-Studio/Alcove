@@ -75,12 +75,68 @@ describe("Ruby IntelliSense adapter", () => {
         const ivarItems = await complete(ctx, { code: userCode, position: { lineNumber: 3, column: 6 } });
         expect(ivarItems.some((item) => item.label === "@memo")).toBe(true);
 
+        // Method call / chained receiver completions (e.g. gets.chomp.to_i)
+        const getsItems = await complete(ctx, { code: "gets.", position: { lineNumber: 1, column: 6 } });
+        expect(getsItems.some((item) => item.label === "chomp")).toBe(true);
+        expect(getsItems.some((item) => item.label === "split")).toBe(true);
+
+        const chompItems = await complete(ctx, { code: "gets.chomp.", position: { lineNumber: 1, column: 12 } });
+        expect(chompItems.some((item) => item.label === "to_i")).toBe(true);
+        expect(chompItems.some((item) => item.label === "chars")).toBe(true);
+
+        const intChainItems = await complete(ctx, {
+            code: "gets.chomp.to_i.",
+            position: { lineNumber: 1, column: 17 },
+        });
+        expect(intChainItems.some((item) => item.label === "times")).toBe(true);
+        expect(intChainItems.some((item) => item.label === "gcd")).toBe(true);
+
+        const arrChainItems = await complete(ctx, {
+            code: "gets.split.map(&:to_i).",
+            position: { lineNumber: 1, column: 24 },
+        });
+        expect(arrChainItems.some((item) => item.label === "sum")).toBe(true);
+        expect(arrChainItems.some((item) => item.label === "bsearch")).toBe(true);
+
+        const rangeItems = await complete(ctx, { code: "(1..n).", position: { lineNumber: 1, column: 8 } });
+        expect(rangeItems.some((item) => item.label === "sum")).toBe(true);
+        expect(rangeItems.some((item) => item.label === "to_a")).toBe(true);
+
+        const ctorChainItems = await complete(ctx, {
+            code: "include AcLibraryRb\nDSU.new(5).",
+            position: { lineNumber: 2, column: 12 },
+        });
+        expect(ctorChainItems.some((item) => item.label === "merge")).toBe(true);
+
+        // Symbol#to_proc (&:method) completions with element type prioritization
+        const mapSymItems = await complete(ctx, {
+            code: "gets.chomp.split.map(&:to_",
+            position: { lineNumber: 1, column: 27 },
+        });
+        const toIItem = mapSymItems.find((item) => item.label === "to_i");
+        expect(toIItem).toBeDefined();
+        expect(toIItem?.sortText).toBe("0_to_i");
+
+        const rangeSymItems = await complete(ctx, {
+            code: "(1..n).select(&:ev",
+            position: { lineNumber: 1, column: 19 },
+        });
+        const evenItem = rangeSymItems.find((item) => item.label === "even?");
+        expect(evenItem).toBeDefined();
+        expect(evenItem?.sortText).toBe("0_even?");
+
+        const unknownSymItems = await complete(ctx, {
+            code: "arr.map(&:si",
+            position: { lineNumber: 1, column: 13 },
+        });
+        expect(unknownSymItems.some((item) => item.label === "size")).toBe(true);
+
         // Single colon symbol literal must not trigger namespace completion
         expect(await complete(ctx, { code: "x = :fo", position: { lineNumber: 1, column: 8 } })).toEqual([]);
         expect(await complete(ctx, { code: "# Math.", position: { lineNumber: 1, column: 8 } })).toEqual([]);
     });
 
-    it("provides hover documentation with accurate ranges for stdlib, gems, and user definitions", async () => {
+    it("provides hover documentation with accurate ranges for stdlib, gems, chained calls, and user definitions", async () => {
         const code = [
             "include AcLibraryRb",
             "def helper(x, y)",
@@ -91,6 +147,7 @@ describe("Ruby IntelliSense adapter", () => {
             "dsu = DSU.new(5)",
             "dsu.merge(0, 1)",
             "Math.sqrt(4)",
+            "gets.chomp.to_i",
         ].join("\n");
 
         const sqrtHover = await hover(ctx, { code, position: { lineNumber: 9, column: 7 } });
@@ -108,6 +165,14 @@ describe("Ruby IntelliSense adapter", () => {
         const mergeHover = await hover(ctx, { code, position: { lineNumber: 8, column: 6 } });
         expect(mergeHover).not.toBeNull();
         expect(mergeHover?.contents).toContain("AcLibraryRb::DSU#merge");
+
+        const chompHover = await hover(ctx, { code, position: { lineNumber: 10, column: 8 } });
+        expect(chompHover).not.toBeNull();
+        expect(chompHover?.contents).toContain("str.chomp");
+
+        const toIHover = await hover(ctx, { code, position: { lineNumber: 10, column: 14 } });
+        expect(toIHover).not.toBeNull();
+        expect(toIHover?.contents).toContain("str.to_i");
 
         const helperHover = await hover(ctx, { code, position: { lineNumber: 2, column: 7 } });
         expect(helperHover).not.toBeNull();

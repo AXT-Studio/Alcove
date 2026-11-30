@@ -668,6 +668,261 @@ const collectClassMembers = (ctx: Ctx, className: string): RubyMethodDef[] => {
     return [...byName.values()];
 };
 
+const METHOD_RETURN_TYPES: Readonly<Record<string, string>> = {
+    // String
+    gets: "String",
+    readline: "String",
+    chomp: "String",
+    "chomp!": "String",
+    strip: "String",
+    lstrip: "String",
+    rstrip: "String",
+    to_s: "String",
+    join: "String",
+    upcase: "String",
+    downcase: "String",
+    swapcase: "String",
+    sub: "String",
+    gsub: "String",
+    chr: "String",
+    rjust: "String",
+    ljust: "String",
+    center: "String",
+    delete: "String",
+    squeeze: "String",
+    tr: "String",
+    sprintf: "String",
+    format: "String",
+    inspect: "String",
+    // Array
+    readlines: "Array",
+    split: "Array",
+    map: "Array",
+    collect: "Array",
+    select: "Array",
+    filter: "Array",
+    reject: "Array",
+    sort: "Array",
+    "sort!": "Array",
+    sort_by: "Array",
+    "sort_by!": "Array",
+    chars: "Array",
+    bytes: "Array",
+    codepoints: "Array",
+    to_a: "Array",
+    keys: "Array",
+    values: "Array",
+    uniq: "Array",
+    "uniq!": "Array",
+    flatten: "Array",
+    compact: "Array",
+    combination: "Array",
+    repeated_combination: "Array",
+    permutation: "Array",
+    repeated_permutation: "Array",
+    product: "Array",
+    digits: "Array",
+    zip: "Array",
+    take: "Array",
+    drop: "Array",
+    flat_map: "Array",
+    minmax: "Array",
+    reverse: "Array",
+    "reverse!": "Array",
+    rotate: "Array",
+    transpose: "Array",
+    scan: "Array",
+    // Hash
+    tally: "Hash",
+    group_by: "Hash",
+    to_h: "Hash",
+    invert: "Hash",
+    transform_values: "Hash",
+    transform_keys: "Hash",
+    merge: "Hash",
+    "merge!": "Hash",
+    // Integer
+    to_i: "Integer",
+    size: "Integer",
+    length: "Integer",
+    bytesize: "Integer",
+    count: "Integer",
+    gcd: "Integer",
+    lcm: "Integer",
+    ord: "Integer",
+    bit_length: "Integer",
+    floor: "Integer",
+    ceil: "Integer",
+    abs: "Integer",
+    pred: "Integer",
+    next: "Integer",
+    succ: "Integer",
+    bsearch_index: "Integer",
+    index: "Integer",
+    rindex: "Integer",
+    // Float
+    to_f: "Float",
+    sqrt: "Float",
+    cbrt: "Float",
+    log: "Float",
+    log2: "Float",
+    log10: "Float",
+    exp: "Float",
+    sin: "Float",
+    cos: "Float",
+    tan: "Float",
+    hypot: "Float",
+    // Set & bundled gem helpers
+    to_set: "Set",
+    to_sorted_a: "SortedContainers::SortedArray",
+    to_sorted_set: "SortedContainers::SortedSet",
+    to_sorted_h: "SortedContainers::SortedHash",
+    to_fenwick_tree: "AcLibraryRb::FenwickTree",
+    to_priority_queue: "AcLibraryRb::PriorityQueue",
+};
+
+const inferMethodReturnType = (methodName: string): string | null => METHOD_RETURN_TYPES[methodName] ?? null;
+
+type DotReceiverKind =
+    | { kind: "instance_of"; rawClassName: string }
+    | { kind: "chained_call"; methodName: string }
+    | { kind: "expr"; expr: string };
+
+const findMatchingOpen = (text: string, closeIdx: number, openCh: string, closeCh: string): number => {
+    let depth = 0;
+    for (let i = closeIdx; i >= 0; i -= 1) {
+        const ch = text[i]!;
+        if (ch === closeCh) depth += 1;
+        else if (ch === openCh) {
+            depth -= 1;
+            if (depth === 0) return i;
+        }
+    }
+    return -1;
+};
+
+const extractDotReceiver = (textBeforeDot: string): DotReceiverKind | null => {
+    const trimmed = textBeforeDot.trimEnd();
+    if (!trimmed) return null;
+    const lastCh = trimmed.at(-1)!;
+
+    if (lastCh === ")") {
+        const openIdx = findMatchingOpen(trimmed, trimmed.length - 1, "(", ")");
+        if (openIdx === -1) return null;
+        const beforeParen = trimmed.slice(0, openIdx).trimEnd();
+        const ctorMatch = /([A-Z][A-Za-z0-9_]*(?:::[A-Z][A-Za-z0-9_]*)*)\.new$/.exec(beforeParen);
+        if (ctorMatch) {
+            return { kind: "instance_of", rawClassName: ctorMatch[1]! };
+        }
+        const callMatch = /([A-Za-z_][A-Za-z0-9_?!]*)$/.exec(beforeParen);
+        if (callMatch) {
+            const ret = inferMethodReturnType(callMatch[1]!);
+            return ret ? { kind: "instance_of", rawClassName: ret } : null;
+        }
+        const inner = trimmed.slice(openIdx + 1, trimmed.length - 1);
+        if (inner.includes("..")) {
+            return { kind: "instance_of", rawClassName: "Range" };
+        }
+        return null;
+    }
+
+    if (lastCh === "}") {
+        const openIdx = findMatchingOpen(trimmed, trimmed.length - 1, "{", "}");
+        if (openIdx === -1) return null;
+        let beforeBrace = trimmed.slice(0, openIdx).trimEnd();
+        if (beforeBrace.endsWith(")")) {
+            const pOpen = findMatchingOpen(beforeBrace, beforeBrace.length - 1, "(", ")");
+            if (pOpen !== -1) beforeBrace = beforeBrace.slice(0, pOpen).trimEnd();
+        }
+        const blockCallMatch = /([A-Za-z_][A-Za-z0-9_?!]*)$/.exec(beforeBrace);
+        if (blockCallMatch && /\.\s*[A-Za-z_][A-Za-z0-9_?!]*$/.test(beforeBrace)) {
+            const ret = inferMethodReturnType(blockCallMatch[1]!);
+            return ret ? { kind: "instance_of", rawClassName: ret } : null;
+        }
+        return { kind: "instance_of", rawClassName: "Hash" };
+    }
+
+    if (lastCh === "]") {
+        const openIdx = findMatchingOpen(trimmed, trimmed.length - 1, "[", "]");
+        if (openIdx === -1) return null;
+        const beforeBracket = trimmed.slice(0, openIdx).trimEnd();
+        if (beforeBracket === "" || !/[A-Za-z0-9_)\]}]$/.test(beforeBracket)) {
+            return { kind: "instance_of", rawClassName: "Array" };
+        }
+        return null;
+    }
+
+    if (lastCh === '"' || lastCh === "'") {
+        return { kind: "instance_of", rawClassName: "String" };
+    }
+
+    const exprMatch =
+        /((?:@[A-Za-z_][A-Za-z0-9_]*)|(?:[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*)|(?:\d+(?:_\d+)*(?:\.\d+(?:_\d+)*)?))$/.exec(
+            trimmed,
+        );
+    if (!exprMatch) return null;
+    const expr = exprMatch[1]!;
+    const beforeExpr = trimmed.slice(0, trimmed.length - expr.length).trimEnd();
+    if (beforeExpr.endsWith(".")) {
+        return { kind: "chained_call", methodName: expr };
+    }
+    return { kind: "expr", expr };
+};
+
+const resolveDotMembers = (
+    ctx: Ctx,
+    parsed: RawParsedAst,
+    textBeforeDot: string,
+    lineNumber: number,
+): RubyMethodDef[] => {
+    const receiver = extractDotReceiver(textBeforeDot);
+    if (!receiver) return [];
+
+    if (receiver.kind === "instance_of") {
+        const resolved = resolveClassNameWithIncludes(ctx, receiver.rawClassName, parsed.includes);
+        return resolved ? collectAllInstanceMethods(ctx, resolved) : [];
+    }
+
+    if (receiver.kind === "chained_call") {
+        const retType = inferMethodReturnType(receiver.methodName);
+        if (!retType) return [];
+        const resolved = resolveClassNameWithIncludes(ctx, retType, parsed.includes);
+        return resolved ? collectAllInstanceMethods(ctx, resolved) : [];
+    }
+
+    const resolvedConst = resolveClassNameWithIncludes(ctx, receiver.expr, parsed.includes);
+    if (resolvedConst) {
+        return collectClassMembers(ctx, resolvedConst);
+    }
+
+    const userOwnedDefs = parsed.defs.filter((d) => d.owner === receiver.expr && d.singleton);
+    if (userOwnedDefs.length > 0) {
+        return userOwnedDefs.map((d) => ({
+            name: d.name,
+            kind: "function",
+            signature: `${receiver.expr}.${d.name}(${d.paramsStr})`,
+            detail: `${receiver.expr}.${d.name}(${d.paramsStr})`,
+            parameters: d.params.map((label) => ({ label })),
+            documentation: `User-defined singleton method (line ${d.line})`,
+        }));
+    }
+
+    const inferredClass = inferReceiverClassName(ctx, parsed, receiver.expr, lineNumber);
+    if (inferredClass) {
+        return collectAllInstanceMethods(ctx, inferredClass);
+    }
+
+    const bareCallType = inferMethodReturnType(receiver.expr);
+    if (bareCallType) {
+        const resolved = resolveClassNameWithIncludes(ctx, bareCallType, parsed.includes);
+        if (resolved) {
+            return collectAllInstanceMethods(ctx, resolved);
+        }
+    }
+
+    return [];
+};
+
 const inferReceiverClassName = (
     ctx: Ctx,
     parsed: RawParsedAst,
@@ -838,7 +1093,7 @@ const parseRubySignatureCall = (
     code: string,
     lines: readonly string[],
     position: TextPosition,
-): { receiver?: string; separator?: "." | "::"; callee: string; activeParameter: number } | null => {
+): { beforeDot?: string; callee: string; activeParameter: number } | null => {
     const offset = computeOffset(lines, position);
     const before = code.slice(0, offset);
 
@@ -879,15 +1134,11 @@ const parseRubySignatureCall = (
         return null;
     }
 
-    const memberMatch =
-        /((?:@[A-Za-z_][A-Za-z0-9_]*)|(?:[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*))\s*(\.|::)\s*([A-Za-z_][A-Za-z0-9_?!]*)$/.exec(
-            head,
-        );
-    if (memberMatch) {
+    const dotMemberMatch = /\.([A-Za-z_][A-Za-z0-9_?!]*)$/.exec(head);
+    if (dotMemberMatch) {
         return {
-            receiver: memberMatch[1]!,
-            separator: memberMatch[2]! as "." | "::",
-            callee: memberMatch[3]!,
+            beforeDot: head.slice(0, dotMemberMatch.index),
+            callee: dotMemberMatch[1]!,
             activeParameter: commaCount,
         };
     }
@@ -982,6 +1233,98 @@ export const analyze: IntelliSenseAdapterAnalyzeSatisfies<Ctx> = async (ctx, { c
     return diagnostics;
 };
 
+const SYMBOL_TO_PROC_FALLBACK_CLASSES = ["String", "Integer", "Float", "Array", "Hash", "Enumerable", "Set"] as const;
+
+const inferSymbolToProcElementClass = (beforeAmpColon: string): string | null => {
+    const callMatch =
+        /\.\s*(?:map|collect|select|filter|reject|sum|sort_by|any\?|all\?|none\?|one\?|count|min_by|max_by|each|flat_map|find|detect|find_index|group_by)\s*\(\s*$/.exec(
+            beforeAmpColon,
+        );
+    if (!callMatch) return null;
+
+    const receiverExpr = beforeAmpColon.slice(0, callMatch.index).trimEnd();
+    if (!receiverExpr) return null;
+
+    let exprWithoutParen = receiverExpr;
+    if (exprWithoutParen.endsWith(")")) {
+        const openIdx = findMatchingOpen(exprWithoutParen, exprWithoutParen.length - 1, "(", ")");
+        if (openIdx !== -1) {
+            const inner = exprWithoutParen.slice(openIdx + 1, exprWithoutParen.length - 1);
+            const beforeParen = exprWithoutParen.slice(0, openIdx).trimEnd();
+            if (beforeParen === "" && inner.includes("..")) {
+                return "Integer";
+            }
+            exprWithoutParen = beforeParen;
+        }
+    }
+
+    const tailIdent = /([A-Za-z_][A-Za-z0-9_?!]*)$/.exec(exprWithoutParen)?.[1];
+    if (!tailIdent) return null;
+
+    if (
+        tailIdent === "split" ||
+        tailIdent === "chars" ||
+        tailIdent === "readlines" ||
+        tailIdent === "each_line" ||
+        tailIdent === "each_char" ||
+        tailIdent === "lines" ||
+        tailIdent === "scan"
+    ) {
+        return "String";
+    }
+    if (tailIdent === "bytes" || tailIdent === "codepoints" || tailIdent === "each_byte" || tailIdent === "digits") {
+        return "Integer";
+    }
+    return null;
+};
+
+const collectSymbolToProcCompletions = (
+    ctx: Ctx,
+    parsed: RawParsedAst,
+    beforeAmpColon: string,
+    prefix: string,
+    replaceRange: TextRange,
+): CompletionItem[] => {
+    const prefixLower = prefix.toLowerCase();
+    const items: CompletionItem[] = [];
+    const seen = new Set<string>();
+
+    const pushMethod = (m: RubyMethodDef, sortPrefix: string) => {
+        if (seen.has(m.name) || !m.name.toLowerCase().startsWith(prefixLower)) return;
+        seen.add(m.name);
+        items.push(methodDefToCompletion(m, sortPrefix, replaceRange));
+    };
+
+    const preferredClass = inferSymbolToProcElementClass(beforeAmpColon);
+    if (preferredClass) {
+        for (const m of collectAllInstanceMethods(ctx, preferredClass)) {
+            pushMethod(m, "0_");
+        }
+    }
+
+    for (const d of parsed.defs) {
+        if (d.singleton || seen.has(d.name) || !d.name.toLowerCase().startsWith(prefixLower)) continue;
+        seen.add(d.name);
+        const sig = `${d.name}(${d.paramsStr})`;
+        items.push({
+            label: d.name,
+            kind: "function",
+            detail: sig,
+            documentation: `User-defined method \`${sig}\` (line ${d.line})`,
+            sortText: `1_${d.name}`,
+            replaceRange,
+        });
+    }
+
+    for (const clsName of SYMBOL_TO_PROC_FALLBACK_CLASSES) {
+        for (const m of collectAllInstanceMethods(ctx, clsName)) {
+            pushMethod(m, "2_");
+        }
+    }
+
+    return items;
+};
+
 export const complete: IntelliSenseAdapterCompleteSatisfies<Ctx> = async (ctx, { code, position }) => {
     const lines = code.split(/\r?\n/);
     if (isPositionInCommentOrString(code, lines, position)) {
@@ -1007,52 +1350,34 @@ export const complete: IntelliSenseAdapterCompleteSatisfies<Ctx> = async (ctx, {
             .map((item) => ({ ...item, replaceRange }));
     }
 
-    // 2. receiver.prefix 補完
-    const memberMatch =
-        /((?:@[A-Za-z_][A-Za-z0-9_]*)|(?:[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*)|(?:\[[^\]]*\])|(?:"[^"]*")|(?:'[^']*')|(?:\{\})|(?:\d+(?:_\d+)*(?:\.\d+(?:_\d+)*)?))\s*\.([A-Za-z0-9_?!]*)$/.exec(
-            beforeCursor,
-        );
-    if (memberMatch) {
-        const receiverExpr = memberMatch[1]!;
-        const prefix = memberMatch[2] ?? "";
+    // 2. receiver.prefix 補完（メソッド呼び出し・チェーンを含む）
+    const dotMatch = /\.([A-Za-z0-9_?!]*)$/.exec(beforeCursor);
+    if (dotMatch) {
+        const textBeforeDot = beforeCursor.slice(0, dotMatch.index);
+        const prefix = dotMatch[1] ?? "";
         const prefixLower = prefix.toLowerCase();
         const replaceRange: TextRange = {
             start: { lineNumber: position.lineNumber, column: position.column - prefix.length },
             end: { lineNumber: position.lineNumber, column: position.column },
         };
 
-        const resolvedConst = resolveClassNameWithIncludes(ctx, receiverExpr, parsed.includes);
-        if (resolvedConst) {
-            return collectClassMembers(ctx, resolvedConst)
-                .filter((m) => m.name.toLowerCase().startsWith(prefixLower))
-                .map((m) => methodDefToCompletion(m, "0_", replaceRange));
-        }
-
-        const userOwnedDefs = parsed.defs.filter((d) => d.owner === receiverExpr && d.singleton);
-        if (userOwnedDefs.length > 0) {
-            return userOwnedDefs
-                .filter((d) => d.name.toLowerCase().startsWith(prefixLower))
-                .map((d) => ({
-                    label: d.name,
-                    kind: "function" as const,
-                    detail: `${receiverExpr}.${d.name}(${d.paramsStr})`,
-                    documentation: `User-defined singleton method (line ${d.line})`,
-                    sortText: `0_${d.name}`,
-                    replaceRange,
-                }));
-        }
-
-        const inferredClass = inferReceiverClassName(ctx, parsed, receiverExpr, position.lineNumber);
-        if (inferredClass) {
-            return collectAllInstanceMethods(ctx, inferredClass)
-                .filter((m) => m.name.toLowerCase().startsWith(prefixLower))
-                .map((m) => methodDefToCompletion(m, "0_", replaceRange));
-        }
-
-        return [];
+        return resolveDotMembers(ctx, parsed, textBeforeDot, position.lineNumber)
+            .filter((m) => m.name.toLowerCase().startsWith(prefixLower))
+            .map((m) => methodDefToCompletion(m, "0_", replaceRange));
     }
 
-    // 単独の `:`（シンボルリテラル入力）には反応しない
+    // 単独の `:`（シンボルリテラル入力）には反応しない。ただし `&:method`（Symbol#to_proc）は補完する
+    const ampColonMatch = /&:([A-Za-z0-9_?!]*)$/.exec(beforeCursor);
+    if (ampColonMatch) {
+        const beforeAmpColon = beforeCursor.slice(0, ampColonMatch.index);
+        const prefix = ampColonMatch[1] ?? "";
+        const replaceRange: TextRange = {
+            start: { lineNumber: position.lineNumber, column: position.column - prefix.length },
+            end: { lineNumber: position.lineNumber, column: position.column },
+        };
+        return collectSymbolToProcCompletions(ctx, parsed, beforeAmpColon, prefix, replaceRange);
+    }
+
     if (/(?:^|[^:]):[A-Za-z0-9_]*$/.test(beforeCursor)) {
         return [];
     }
@@ -1254,29 +1579,13 @@ export const hover: IntelliSenseAdapterHoverSatisfies<Ctx> = async (
         }
     }
 
-    // 2. receiver.method のホバー
-    const memberMatch =
-        /((?:@[A-Za-z_][A-Za-z0-9_]*)|(?:[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*)|(?:\[[^\]]*\])|(?:"[^"]*")|(?:'[^']*')|(?:\d+(?:_\d+)*(?:\.\d+(?:_\d+)*)?))\s*\.$/.exec(
-            target.beforeWord,
+    // 2. receiver.method のホバー（メソッド呼び出し・チェーンを含む）
+    if (target.beforeWord.trimEnd().endsWith(".")) {
+        const textBeforeDot = target.beforeWord.slice(0, target.beforeWord.lastIndexOf("."));
+        const hit = resolveDotMembers(ctx, parsed, textBeforeDot, position.lineNumber).find(
+            (m) => m.name === target.word,
         );
-    if (memberMatch) {
-        const receiverExpr = memberMatch[1]!;
-        const resolvedConst = resolveClassNameWithIncludes(ctx, receiverExpr, parsed.includes);
-        if (resolvedConst) {
-            const hit = collectClassMembers(ctx, resolvedConst).find((m) => m.name === target.word);
-            if (hit) {
-                return { contents: formatMethodHover(hit), range: target.range };
-            }
-        }
-
-        const inferredClass = inferReceiverClassName(ctx, parsed, receiverExpr, position.lineNumber);
-        if (inferredClass) {
-            const hit = collectAllInstanceMethods(ctx, inferredClass).find((m) => m.name === target.word);
-            if (hit) {
-                return { contents: formatMethodHover(hit), range: target.range };
-            }
-        }
-        return null;
+        return hit ? { contents: formatMethodHover(hit), range: target.range } : null;
     }
 
     // 3. ユーザー定義変数・メソッド・クラス
@@ -1351,19 +1660,11 @@ export const signatureHelp: IntelliSenseAdapterSignatureHelpSatisfies<Ctx> = asy
 
     const parsed = getParsedAst(ctx, code);
 
-    if (sigCall.receiver && sigCall.separator === ".") {
-        const resolvedConst = resolveClassNameWithIncludes(ctx, sigCall.receiver, parsed.includes);
-        if (resolvedConst) {
-            const hit = collectClassMembers(ctx, resolvedConst).find((m) => m.name === sigCall.callee);
-            if (hit) return methodDefToSignatureHelp(hit, sigCall.activeParameter);
-        }
-
-        const inferredClass = inferReceiverClassName(ctx, parsed, sigCall.receiver, position.lineNumber);
-        if (inferredClass) {
-            const hit = collectAllInstanceMethods(ctx, inferredClass).find((m) => m.name === sigCall.callee);
-            if (hit) return methodDefToSignatureHelp(hit, sigCall.activeParameter);
-        }
-        return null;
+    if (sigCall.beforeDot !== undefined) {
+        const hit = resolveDotMembers(ctx, parsed, sigCall.beforeDot, position.lineNumber).find(
+            (m) => m.name === sigCall.callee,
+        );
+        return hit ? methodDefToSignatureHelp(hit, sigCall.activeParameter) : null;
     }
 
     const userDef = parsed.defs.find((d) => !d.singleton && d.name === sigCall.callee);

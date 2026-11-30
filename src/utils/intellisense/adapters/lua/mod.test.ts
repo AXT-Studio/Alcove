@@ -70,6 +70,11 @@ describe("Lua IntelliSense adapter", () => {
         expect(undefDiag.source).toBe("luacheck");
         expect(undefDiag.range.start.lineNumber).toBe(3);
 
+        // W111 (setting non-standard global variable) should be reported as hint
+        const globalSetCode = ['A, B = io.read("*n", "*n")', "print((A + B) ^ 2)"].join("\n");
+        const globalSetDiags = await analyze(ctx, { code: globalSetCode });
+        expect(globalSetDiags.some((d) => d.code === "W111" && d.severity === "hint")).toBe(true);
+
         // Verify the extracted UTF-16 substring matches "unknown_global"
         const line3 = code.split("\n")[2]!;
         const slice = line3.slice(undefDiag.range.start.column - 1, undefDiag.range.end.column - 1);

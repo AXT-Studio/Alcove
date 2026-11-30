@@ -270,7 +270,7 @@ const runLuacheck = async (ctx: Ctx, code: string): Promise<Diagnostic[]> => {
         const endColumn = Math.max(startColumn + 1, codePointColToUtf16Col(lineText, cpEndCol + 1));
 
         diagnostics.push({
-            severity: "warning",
+            severity: rawCode === "111" ? "hint" : "warning",
             message,
             source: "luacheck",
             code: `W${rawCode}`,
