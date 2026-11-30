@@ -200,7 +200,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 | JavaScript |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
 |     Python |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
 |        Lua |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
-|       Ruby |       ✅️       |        ✅️        |      ❌️      |    ❌️    |
+|       Ruby |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
 |  Brainfuck |       ✅️       |        ✅️        |      ❌️      |    ➖️    |
 |  Plaintext |       ✅️       |        ➖️        |      ➖️      |    ➖️    |
 
