@@ -34,6 +34,7 @@ A browser extension that adds a self-contained code editor and tester directly t
                     resources: [
                         "/wasm/qjs.wasm",
                         "/wasm/lua.wasm",
+                        "/lua/luacheck.json",
                         "/wasm/ruby+stdlib.wasm",
                         "/ruby/gems.json",
                         "/pyodide/pyodide.mjs",

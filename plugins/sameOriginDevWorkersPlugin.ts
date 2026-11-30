@@ -42,5 +42,6 @@ function bootstrapName(remote: string): string {
     if (path.endsWith("/ts.worker.js")) return "alcove-ts.worker.js";
     if (path.endsWith("/editor.worker.js")) return "alcove-editor.worker.js";
     if (path.endsWith("/code-executor/worker.ts")) return "alcove-code.worker.js";
+    if (path.endsWith("/intellisense/worker.ts")) return "alcove-intellisense.worker.js";
     return `alcove-${path.split("/").at(-1) ?? "worker"}`;
 }

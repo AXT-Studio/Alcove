@@ -4,6 +4,7 @@ import tsWorker from "monaco-editor/languages/features/typescript/ts.worker.js?w
 import envDTs from "@/utils/language-adapters/typescript/env.d.ts?raw";
 import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
 import { isMonacoHostMessage } from "@/components/monacoProtocol";
+import { createIntelliSenseManager } from "@/utils/intellisense/manager";
 import { ensureBrainfuckLanguage } from "@/utils/language-adapters/brainfuck/monarch-tokenizer";
 import { findAutoFoldLines } from "./autoFold";
 
@@ -118,6 +119,9 @@ const editor = monaco.editor.create(container, {
     ...motionOptions(),
 });
 
+const rootFolderPath = new URL("/", window.location.href).href.replace(/\/+$/, "");
+const intellisense = createIntelliSenseManager(monaco, editor, { rootFolderPath });
+
 schemeQuery.addEventListener("change", () => {
     monaco.editor.setTheme(theme());
 });
@@ -192,6 +196,7 @@ function openDocument(fileId: string, value: string, language: SupportedLanguage
         // 前のモデルは、エディタから外れたあとで捨てる。付けたまま dispose すると表示が空になる。
         if (attached && attached !== next && !attached.isDisposed()) attached.dispose();
         currentFileId = fileId;
+        intellisense.setLanguage(language);
         const savedState = viewStates.get(fileId);
         if (savedState) {
             editor.restoreViewState(savedState);
