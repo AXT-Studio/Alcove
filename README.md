@@ -198,7 +198,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 | ---------: | :------------: | :--------------: | :----------: | :------: |
 | TypeScript |       ✅️       |        ✅️        |      ✅️      |    ✅️    |
 | JavaScript |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
-|     Python |       ✅️       |        ✅️        |      ❌️      |    ❌️    |
+|     Python |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
 |        Lua |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
 |       Ruby |       ✅️       |        ✅️        |      ❌️      |    ❌️    |
 |  Brainfuck |       ✅️       |        ✅️        |      ❌️      |    ➖️    |

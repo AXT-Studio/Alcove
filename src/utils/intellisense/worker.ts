@@ -26,6 +26,8 @@ const loadAdapter = async (language: IntelliSenseLanguage): Promise<IntelliSense
     switch (language) {
         case "lua":
             return (await import("./adapters/lua/mod")) as IntelliSenseAdapterModule;
+        case "python":
+            return (await import("./adapters/python/mod")) as IntelliSenseAdapterModule;
     }
 };
 

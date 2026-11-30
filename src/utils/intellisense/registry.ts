@@ -6,7 +6,7 @@
 
 import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
 
-export const intelliSenseLanguages = ["lua"] as const;
+export const intelliSenseLanguages = ["lua", "python"] as const;
 
 export type IntelliSenseLanguage = (typeof intelliSenseLanguages)[number];
 
@@ -28,6 +28,17 @@ export const intelliSenseRegistry: Readonly<Record<IntelliSenseLanguage, Intelli
     lua: {
         language: "lua",
         completionTriggerCharacters: [".", ":"],
+        signatureHelpTriggerCharacters: ["(", ","],
+        capabilities: {
+            analyze: true,
+            complete: true,
+            hover: true,
+            signatureHelp: true,
+        },
+    },
+    python: {
+        language: "python",
+        completionTriggerCharacters: ["."],
         signatureHelpTriggerCharacters: ["(", ","],
         capabilities: {
             analyze: true,

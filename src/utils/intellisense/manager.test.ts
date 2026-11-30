@@ -195,6 +195,9 @@ describe("IntelliSense Manager", () => {
         expect(h.completionProviders.has("lua")).toBe(true);
         expect(h.hoverProviders.has("lua")).toBe(true);
         expect(h.signatureProviders.has("lua")).toBe(true);
+        expect(h.completionProviders.has("python")).toBe(true);
+        expect(h.hoverProviders.has("python")).toBe(true);
+        expect(h.signatureProviders.has("python")).toBe(true);
         h.manager.dispose();
     });
 
