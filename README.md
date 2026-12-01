@@ -200,7 +200,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 | JavaScript |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
 |     Python |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
 |        Lua |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
-|       Ruby |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
+|       Ruby |       ✅️       |        ✅️        |      🔺      |    ❌️    |
 |  Brainfuck |       ✅️       |        ✅️        |      ❌️      |    ➖️    |
 |  Plaintext |       ✅️       |        ➖️        |      ➖️      |    ➖️    |
 
@@ -230,6 +230,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 #### Python
 
 - Alcove内実行方法: [`Pyodide`](https://github.com/pyodide/pyodide) (`314.0.8` / Python 3.14.2)
+    - IntelliSense: `jedi`, `parso`
 - 想定ジャッジ
     - AtCoder: `Python (CPython 3.13.7)`, `Python (PyPy 3.11-v7.3.20)`
 - 制約
@@ -245,6 +246,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 #### Lua
 
 - Alcove内実行方法: [`AXT-AyaKoto/lua-wasi`](https://github.com/AXT-AyaKoto/lua-wasi) (Lua 5.4.7)
+    - IntelliSense: `AXT-AyaKoto/lua-wasi`, `luacheck`
 - 想定ジャッジ
     - AtCoder: `Lua (Lua 5.4.7)`
 - 制約
@@ -256,6 +258,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 #### Ruby
 
 - Alcove内実行方法: [`ruby.wasm`](https://github.com/ruby/ruby.wasm) (`@ruby/3.4-wasm-wasi` `2.10.1` / CRuby 3.4.1)
+    - IntelliSense: `Prism`
 - 想定ジャッジ
     - AtCoder: `Ruby (CRuby 3.4.5)`
 - 制約
@@ -267,6 +270,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
         - `rgl` (`0.6.6`, 依存 gem の `pairing_heap` / `stream` を含む)
         - `faster_prime` (`1.0.2`)
     - スレッド（`Thread`, `Timeout` 等）やネットワーク通信、ローカルファイルI/O、外部プロセス実行など、ブラウザ／WASI サンドボックス外の機能は利用できません
+    - IntelliSenseの型推論は簡易的なもので、複雑なメソッドチェーンなどで型推論が行われない場合があります
 
 #### Brainfuck
 
