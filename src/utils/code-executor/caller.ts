@@ -2,110 +2,79 @@
 // Code Executor: Worker Caller (Background Script or Offscreen Document)
 // ================================================================================================
 
-import type {
-    ExecMessageData,
-    FinishedMessageData,
-    MessagesCommonPayloadOutbound,
-    MessagesCommonPayloadReturn,
-    PrepareMessageData,
-    ReadyMessageData,
-} from "@/utils/code-executor/protocol";
+import type { MessagesCommonPayloadOutbound, MessagesCommonPayloadReturn } from "@/utils/code-executor/protocol";
+import type { SupportedLanguages, WorkerAPI, CallerAPI } from "../language-workers/protocol";
+import { createBirpc } from "birpc";
+
+// ----------------------------------------------------------------
+// Workerの選択部分を分離
+// ----------------------------------------------------------------
+
+const getLangAdapterWorker = (_language: SupportedLanguages) => {
+    // 一旦問答無用でPlaintextのWorkerを返すことにする あとで直せ
+    const worker = new Worker(new URL("./../language-workers/plaintext/worker.ts", import.meta.url), {
+        type: "module",
+    });
+    return worker;
+};
 
 // ----------------------------------------------------------------
 // Worker呼び出しパート共通化
 // ----------------------------------------------------------------
 
-export const callWorkerAndExecute = async (
-    execId: string,
-    { language, code, stdin, timeLimit }: MessagesCommonPayloadOutbound,
-): Promise<MessagesCommonPayloadReturn> => {
+export const callWorkerAndExecute = async ({
+    language,
+    code,
+    stdin,
+    timeLimit,
+}: MessagesCommonPayloadOutbound): Promise<MessagesCommonPayloadReturn> => {
     // workerを立てる
-    const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-    // workerにprepareメッセージを送る
-    worker.postMessage({
-        kind: "prepare",
-        execId,
-        language,
-        code,
-        rootFolderPath: browser.runtime.getURL("").replace(/\/+$/, ""),
-    } satisfies PrepareMessageData);
-    // workerからのreadyメッセージを待つ (※直後の登録なのでタスクキューより先に処理されて確実に受信できるはず)
-    const readyData = await new Promise<ReadyMessageData>((resolve) => {
-        const abortController = new AbortController();
-        worker.addEventListener(
-            "message",
-            (event: Event) => {
-                const data: { kind?: string } = event instanceof MessageEvent ? event.data : undefined;
-                if (data?.kind === "ready") {
-                    abortController.abort();
-                    resolve(data as ReadyMessageData);
-                }
+    const worker = getLangAdapterWorker(language);
+    // workerからreadyを受け取ったときに解決するPromiseを先に作っておく
+    const { promise: readyPromise, resolve: readyResolve } = Promise.withResolvers<void>();
+    // workerをRPCで包む
+    const rpc = createBirpc<WorkerAPI, CallerAPI>(
+        {
+            ready: readyResolve,
+        },
+        {
+            post: (data) => worker.postMessage(data),
+            on: (fn) => {
+                worker.addEventListener("message", (event) => fn(event.data));
             },
-            { signal: abortController.signal },
-        );
-    });
-    // readyのstatusがCEならCEで返却
-    if (readyData.status === "CE") {
-        return {
-            status: "CE",
-            message: readyData.message,
-            time: -1,
-        };
+            off: () => {
+                worker.terminate();
+            },
+        },
+    );
+    // readyが来るのを待つ
+    await readyPromise;
+    // workerにprepareを投げる
+    const prepareResult = await rpc.prepare(code, browser.runtime.getURL("").replace(/\/+$/, ""));
+    // prepareの戻り値がCEならCEで返却
+    if (prepareResult.status === "CE") {
+        rpc.$close();
+        return { status: "CE", message: prepareResult.message, time: -1 };
     }
-    // reeadyのstatusがokの場合はexecで実行
-    // timeLimitのTLEノックアウトをつけなきゃいけない
+    // prepareの戻り値がokならtimeLImitのTLEノックアウトを並行させながらexecで実行
     const startTimestamp = performance.now();
-    const execAbortController = new AbortController();
+    const execPromise = rpc.exec(stdin);
     const knockoutPromise = new Promise<"TLE">((resolve) => {
         setTimeout(() => {
-            execAbortController.abort();
             resolve("TLE");
         }, timeLimit);
     });
-    const finishedDataPromise = new Promise<FinishedMessageData>((resolve) => {
-        worker.addEventListener(
-            "message",
-            (event: Event) => {
-                const data: { kind?: string } = event instanceof MessageEvent ? event.data : undefined;
-                if (data?.kind === "finished") {
-                    execAbortController.abort();
-                    resolve(data as FinishedMessageData);
-                }
-            },
-            { signal: execAbortController.signal },
-        );
-    });
-    // 実行を投げる
-    worker.postMessage({
-        kind: "exec",
-        execId,
-        stdin,
-    } satisfies ExecMessageData);
-    // 先に来る方を受ける
-    const winner = await Promise.race([knockoutPromise, finishedDataPromise]);
+    const execResult = await Promise.race([execPromise, knockoutPromise]);
     const executionTime = Math.round(performance.now() - startTimestamp);
-    // ここでterminateしてOK
-    worker.terminate();
-    // fnishedがTLEだった場合はTLEで返却
-    if (winner === "TLE") {
-        return {
-            status: "TLE",
-            message: `Time limit (${timeLimit.toFixed(0)} msec) exceeded.`,
-            time: executionTime,
-        };
+    rpc.$close();
+    // TLEノックアウトが勝った場合TLEで返却
+    if (execResult === "TLE") {
+        return { status: "TLE", message: `Time limit (${timeLimit.toFixed(0)} msec) exceeded.`, time: executionTime };
     }
-    // finishedがREだった場合はREで返却
-    if (winner.status === "RE") {
-        return {
-            status: "RE",
-            message: winner.message,
-            time: executionTime,
-        };
+    // REだった場合はREで返却
+    if (execResult.status === "RE") {
+        return { status: "RE", message: execResult.message, time: executionTime };
     }
-    // finishedがokだった場合はokで返却
-    return {
-        status: "ok",
-        stdout: winner.stdout,
-        time: executionTime,
-    };
+    // okで返却
+    return { status: "ok", stdout: execResult.stdout, time: executionTime };
 };

@@ -56,7 +56,7 @@ const relayWhenReady = async (message: RequestMessageData): Promise<ReturnMessag
 
 const MV2Listener = async (message: RequestMessageData): Promise<ReportMessageData> => {
     const { execId, language, code, stdin, timeLimit } = message;
-    const executionResult = await callWorkerAndExecute(execId, { language, code, stdin, timeLimit });
+    const executionResult = await callWorkerAndExecute({ language, code, stdin, timeLimit });
     return {
         execId,
         kind: "report",

@@ -24,6 +24,7 @@
         "@preact/signals": "^2.11.4",
         "@ruby/wasm-wasi": "2.10.1",
         "@tsrs/wasm": "7.1.0-beta.tsrs3",
+        "birpc": "^4.2.0",
         "lucide-preact": "^1.76.0",
         "monaco-editor": "^0.57.0",
         "preact": "^11.2.0",

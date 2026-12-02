@@ -7,7 +7,7 @@ import type { RelayMessageData, ReturnMessageData } from "@/utils/code-executor/
 
 const relayCallbackMain = async (message: RelayMessageData): Promise<ReturnMessageData> => {
     const { execId, language, code, stdin, timeLimit } = message;
-    const executionResult = await callWorkerAndExecute(execId, { language, code, stdin, timeLimit });
+    const executionResult = await callWorkerAndExecute({ language, code, stdin, timeLimit });
     return {
         ...executionResult,
         kind: "return",
