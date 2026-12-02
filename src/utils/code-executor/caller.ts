@@ -27,7 +27,7 @@ export const callWorkerAndExecute = async (
         execId,
         language,
         code,
-        rootFolderPath: browser.runtime.getURL("/wasm/qjs.wasm").replace("/wasm/qjs.wasm", ""),
+        rootFolderPath: browser.runtime.getURL("").replace(/\/+$/, ""),
     } satisfies PrepareMessageData);
     // workerからのreadyメッセージを待つ (※直後の登録なのでタスクキューより先に処理されて確実に受信できるはず)
     const readyData = await new Promise<ReadyMessageData>((resolve) => {
