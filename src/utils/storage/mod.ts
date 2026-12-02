@@ -3,7 +3,7 @@
 // ================================================================================================
 
 import { storage } from "#imports";
-import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
+import type { SupportedLanguages } from "@/utils/language-workers/protocol";
 
 // ----------------------------------------------------------------
 // ストレージに入れる値の型

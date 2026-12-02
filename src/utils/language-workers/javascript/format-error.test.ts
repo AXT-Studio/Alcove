@@ -180,7 +180,7 @@ describe("formatRuntimeError (JavaScript)", () => {
 });
 
 describe("formatRuntimeError (TypeScript with @tsrs/wasm sourceMap + qjs.wasm)", () => {
-    const envDts = readFileSync(resolve(process.cwd(), "src/utils/language-adapters/typescript/env.d.ts"), "utf8");
+    const envDts = readFileSync(resolve(process.cwd(), "src/utils/language-workers/typescript/env.d.ts"), "utf8");
 
     async function compileAndRunTs(tsCode: string): Promise<string> {
         const tsconfig = {
@@ -213,7 +213,7 @@ describe("formatRuntimeError (TypeScript with @tsrs/wasm sourceMap + qjs.wasm)",
         const qjsMod = await WebAssembly.compile(qjsWasm);
         const preload = (
             await esbuild.build({
-                entryPoints: [resolve(process.cwd(), "src/utils/language-adapters/javascript/shims/preload.ts")],
+                entryPoints: [resolve(process.cwd(), "src/utils/language-workers/javascript/shims/preload.ts")],
                 bundle: true,
                 format: "esm",
                 platform: "browser",

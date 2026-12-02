@@ -3,7 +3,7 @@
 // ================================================================================================
 
 import { executeCode } from "@/utils/code-executor/mod";
-import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
+import type { SupportedLanguages } from "@/utils/language-workers/protocol";
 import BUILTIN_JUDGE_TS_CODE from "@/utils/language-templates/typescript/judge.ts?raw";
 
 // ----------------------------------------------------------------

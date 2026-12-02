@@ -1,6 +1,6 @@
 import { computed, signal } from "@preact/signals";
 import { getTemplate } from "@/utils/language-templates";
-import { isSupportedLanguage, type SupportedLanguages } from "@/utils/language-adapters/protocol";
+import { isSupportedLanguage, type SupportedLanguages } from "@/utils/language-workers/protocol";
 import { GlobalStorage, ProblemStorage } from "@/utils/storage/mod";
 import { runRepetitionTest, runSingleTest, TEST_JDG_BUILTIN, TEST_REF_NONE } from "@/utils/test-runner/mod";
 import type { WebsiteAdapterModule } from "@/utils/website-adapters/common/type";

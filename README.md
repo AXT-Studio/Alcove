@@ -380,14 +380,17 @@ src/
         offscreen/          ... Offscreen Document (for Chrome MV3)
     utils/
         code-executor/      ... Code Executor (Runner of User codes)
-        language-adapters/  ... Language Adapter Modules
+        language-workers/   ... Language Adapter Workers
             <language>/
-                mod.ts
+                worker.ts
         language-templates/ ... Built-in Template of User codes
             <language>/
                 input.ts
                 solve.ts
                 judge.ts
+        monarch-tokenizers/ ... Monaco Editor Syntax Highlighting
+            <language>/
+                mod.ts
         storage/            ... Wrapper of WXT Storage
         test-runner/        ... Test Runner
         website-adapters/   ... Website Integration
@@ -400,14 +403,15 @@ README.md
 
 後述する抽象化により、そこまで大きなことはしなくて良いです。
 
-- `src/utils/language-adapters/protocol.ts`
+- `src/utils/language-workers/protocol.ts`
     - `supportedLanguages`に言語名を追加
-        - Monaco Editorのそれと合わせると楽ですが、Monacoに同じ言語IDがないときは`src/utils/language-adapters/brainfuck/monarch-tokenizer.ts`のように登録してください
-- `src/utils/language-adapters/<language>/mod.ts` (新規)
-    - `init: LanguageAdapterInitSatisfies<Ctx>`, `run: LanguageAdapterRunSatisfies<Ctx>`, `type Ctx`をexportします
+        - Monaco Editorのそれと合わせると楽です
+        - Monacoに同じ言語IDがないときは`src/utils/monarch-tokenizers/brainfuck/mod.ts`を参考に登録してください
+- `src/utils/language-workers/<language>/worker.ts` (新規)
+    - `birpc`を用いて通信相手に`prepare()`, `exec()`をRPCとして公開するよう書き、`rpc.ready.asEvent()`します
     - シンプルな例は`plaintext`と`brainfuck`を、wasmモジュールなどが必要なものは`javascript`を参考にしてください
-- `src/utils/code-executor/worker.ts`
-    - `getModule`の分岐に当該言語を追加します
+- `src/utils/code-executor/caller.ts`
+    - `getLangAdapterWorker`のswitch文に当該言語を追加します。静的に書かないとViteが解決してくれないので注意
 - `src/components/labels.ts`
     - `languageLabel`に当該言語の表示名を追加します
 - `src/entrypoints/monaco/main.ts`
@@ -426,8 +430,8 @@ README.md
     - addons.mozilla.orgのaddon-linter検証に通らなくなるため
     - wasmのBase64埋め込みなどが天敵になるのでなんとかして回避してください
         - 例: `plugins/stripTsrsDefaultWasmUrlPlugin.ts` (`@tsrs/wasm`の埋め込みを回避するために強引に参照を`undefined`に置き換えるVite Plugin)
-    - Language AdapterはWeb Worker内で使われるので、`browser.runtime.getURL`が使えないことに注意してください
-        - `init()`の第2引数`option`で`rootFolderPath`を取得できて、`browser.runtime.getURL("/hoge.wasm")`の代わりに`rootFolderPath + "/hoge.wasm"`と書けます
+    - Language Adapter WorkerはWorkerなので、`browser.runtime.getURL`が使えないことに注意してください
+        - `prepare()`の第2引数`rootFolderPath`を使って、`browser.runtime.getURL("/hoge.wasm")`の代わりに`rootFolderPath + "/hoge.wasm"`と書けます
     - `node_modules`などローカルにあることが保証されるファイルを抜き出して拡張機能に同梱したい場合、`modules/copy-public-assets.ts`が使えます
         - `internalPublicAssets`に新しく登録を追加すれば以降のビルドで適用されます
     - GitHub Releasesなど外部ファイルをダウンロードして拡張機能に同梱したい場合、`modules/download-public-assets.ts`が使えます
@@ -461,14 +465,17 @@ README.md
 
 ### 技術的補足
 
-#### Test Runner / Code Executor / Language Adapter Modules
+#### Test Runner / Code Executor / Language Adapter Workers
+
+> [!NOTE]
+> 詳細は[『人間が介入している部分の設計と契約』(`docs/humans-intervene-in-designs.md`)](./docs/humans-intervene-in-designs.md)も参照してください。
 
 コード実行基盤は3段階の抽象化を行っています。
 
-1. Language Adapter Modules
-    - 各言語のコードをstdinを与えながら実行してstdout・stderrを得る関数を提供するモジュールです
+1. Language Adapter Workers
+    - 各言語のコードをstdinを与えながら実行してstdout・stderrを得る一連の流れをRPCとして提供するWorkerです
 2. Code Executor
-    - Language Adapter Modulesを使って実際にコードを実行する処理を行うモジュールです
+    - Language Adapter Workersを使って実際にコードを実行する処理を行うモジュールです
     - 多少複雑な処理(後述)を行う必要があり、それを気にせず使うためにContent ScriptにAPIをおいて分離する抽象化を行っています
 3. Test Runner
     - Code Executorを使ってコードテストの処理をするモジュールです
@@ -488,16 +495,15 @@ Web Workerを立てる環境までの通信経路は以下のとおりです。
 [Offscreen Document] src/entrypoints/offscreen/index.html, 同main.ts (Chrome MV3 Only)
 ```
 
-Web Workerを立てる環境とWeb Workerは最大で2往復4回の通信を行います。
+Web Workerを立てる環境とWeb Workerは`birpc`を使いRPC的に2往復半(Workerインスタンス作成を含めると3往復)の通信を行います。
 
 ```
-[Caller (Background / Offscreen)] src/utils/code-executor/caller.ts
-    ③ ↓ PrepareMessageData
-    ④ ↑ ReadyMessageData
-    ⑤ ↓ ExecMessageData
-    ⑥ ↑ FinishedMessageData
-[Web Worker] src/utils/code-executor/worker.ts
+[Caller] src/utils/code-executor/caller.ts
+    ⓪ ↓ (Worker起動)
+    ① ↑ rpc.ready.asEvent()
+    ② ↓ await rpc.prepare(code, rootFolderPath)
+    ③ ↑ return ({ status: "ok" } | { status: "CE"; message: string })
+    ④ ↓ await rpc.exec(stdin)
+    ⑤ ↑ return ({ status: "ok"; stdout: string } | { status: "RE", message: string })
+[Worker] src/utils/language-workers/<language>/worker.ts
 ```
-
-Language Adapter ModuleはWeb Workerで使用されます。  
-③を受けて`init()`、⑤を受けて`run()`を実行し結果をそれぞれ④⑥で返します。

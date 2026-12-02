@@ -1,6 +1,6 @@
 import { ChevronDown, Pencil, Plus, Settings, Trash } from "lucide-preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { isSupportedLanguage, supportedLanguages, type SupportedLanguages } from "@/utils/language-adapters/protocol";
+import { isSupportedLanguage, supportedLanguages, type SupportedLanguages } from "@/utils/language-workers/protocol";
 import { languageLabel } from "./labels";
 import { bindDialogLightDismiss, bindPopover, closePopover, popoverSupported, toggleFallbackPopover } from "./overlay";
 import {

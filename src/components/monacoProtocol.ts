@@ -1,4 +1,4 @@
-import { isSupportedLanguage, type SupportedLanguages } from "@/utils/language-adapters/protocol";
+import { isSupportedLanguage, type SupportedLanguages } from "@/utils/language-workers/protocol";
 
 export type MonacoHostMessage =
     | {

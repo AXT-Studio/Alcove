@@ -4,5 +4,5 @@
         "jsx": "react-jsx",
         "jsxImportSource": "preact"
     },
-    "exclude": ["**/node_modules", "dist", "src/utils/language-adapters/typescript/env.d.ts"]
+    "exclude": ["**/node_modules", "dist", "src/utils/language-workers/typescript/env.d.ts"]
 }

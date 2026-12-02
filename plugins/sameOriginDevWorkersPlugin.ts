@@ -41,6 +41,7 @@ function bootstrapName(remote: string): string {
     const path = new URL(remote).pathname;
     if (path.endsWith("/ts.worker.js")) return "alcove-ts.worker.js";
     if (path.endsWith("/editor.worker.js")) return "alcove-editor.worker.js";
-    if (path.endsWith("/code-executor/worker.ts")) return "alcove-code.worker.js";
+    const langWorkerMatch = path.match(/\/language-workers\/([^/]+)\/worker\.ts$/);
+    if (langWorkerMatch) return `alcove-lang-${langWorkerMatch[1]}.worker.js`;
     return `alcove-${path.split("/").at(-1) ?? "worker"}`;
 }

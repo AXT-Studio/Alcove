@@ -1,10 +1,10 @@
 import * as monaco from "monaco-editor";
 import editorWorker from "monaco-editor/editor/editor.worker.js?worker";
 import tsWorker from "monaco-editor/languages/features/typescript/ts.worker.js?worker";
-import envDTs from "@/utils/language-adapters/typescript/env.d.ts?raw";
-import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
+import envDTs from "@/utils/language-workers/typescript/env.d.ts?raw";
+import type { SupportedLanguages } from "@/utils/language-workers/protocol";
 import { isMonacoHostMessage } from "@/components/monacoProtocol";
-import { ensureBrainfuckLanguage } from "@/utils/language-adapters/brainfuck/monarch-tokenizer";
+import { ensureBrainfuckLanguage } from "@/utils/monarch-tokenizers/brainfuck/mod";
 import { findAutoFoldLines } from "./autoFold";
 
 self.MonacoEnvironment = {

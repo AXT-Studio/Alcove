@@ -2,7 +2,7 @@
 // Code Executor: Protocols (Type def, et al.)
 // ================================================================================================
 
-import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
+import type { SupportedLanguages } from "@/utils/language-workers/protocol";
 
 // ----------------------------------------------------------------
 // コンテキスト間で飛ぶメッセージのdataにつく型
@@ -29,44 +29,5 @@ export type MessagesCommonPayloadReturn = (
 
 export type RequestMessageData = MessageData<"request", MessagesCommonPayloadOutbound>;
 export type RelayMessageData = MessageData<"relay", MessagesCommonPayloadOutbound>;
-export type PrepareMessageData = MessageData<
-    "prepare",
-    {
-        language: SupportedLanguages;
-        code: string;
-        rootFolderPath: string;
-    }
->;
-export type ReadyMessageData = MessageData<"ready", { status: "ok" } | { status: "CE"; message: string }>;
-export type ExecMessageData = MessageData<"exec", { stdin: string }>;
-export type FinishedMessageData = MessageData<
-    "finished",
-    { status: "ok"; stdout: string } | { status: "RE"; message: string }
->;
 export type ReturnMessageData = MessageData<"return", MessagesCommonPayloadReturn>;
 export type ReportMessageData = MessageData<"report", MessagesCommonPayloadReturn>;
-
-// ----------------------------------------------------------------
-// Language Adapter Moduleの実行関係async functionに期待する型
-// ----------------------------------------------------------------
-
-export type LanguageAdapterInitSatisfies<Ctx> = (
-    code: string,
-    options: {
-        rootFolderPath: string;
-    },
-) => Promise<{ status: "ok"; ctx: Ctx } | { status: "CE"; message: string }>;
-
-export type LanguageAdapterRunSatisfies<Ctx> = (
-    ctx: Ctx,
-    stdin: string,
-) => Promise<
-    | {
-          status: "ok";
-          stdout: string;
-      }
-    | {
-          status: "RE";
-          message: string;
-      }
->;

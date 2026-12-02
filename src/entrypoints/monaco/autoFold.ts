@@ -1,5 +1,5 @@
 import type * as monaco from "monaco-editor";
-import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
+import type { SupportedLanguages } from "@/utils/language-workers/protocol";
 
 const CLASS_DECLARATION_PATTERN = /^\s*class\s+[^\s{]+.*\{/;
 const FUNCTION_DECLARATION_PATTERN = /^\s*function\s+(?!Main(?![\w$]))[^\s(<]+(?:<[^>]*>)?\s*\(/;

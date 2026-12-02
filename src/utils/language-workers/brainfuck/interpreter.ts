@@ -1,4 +1,4 @@
-import type { LanguageAdapterRunSatisfies } from "@/utils/code-executor/protocol";
+import type { WorkerAPI } from "./../protocol";
 
 /**
  * AtCoder ジャッジ `tritium -b -e Main.bf` に合わせたインタプリタ。
@@ -8,10 +8,7 @@ import type { LanguageAdapterRunSatisfies } from "@/utils/code-executor/protocol
  * - 8 命令 `><+-.,[]` 以外はコメント
  * - `[]` 不一致は CE、テープはみ出しは RE
  */
-export const interpretBrainfuck = (
-    code: string,
-    stdin: string,
-): Awaited<ReturnType<LanguageAdapterRunSatisfies<string>>> => {
+export const interpretBrainfuck = (code: string, stdin: string): Awaited<ReturnType<WorkerAPI["exec"]>> => {
     // []の数の不一致を確認
     let bracketsCount = 0;
     let currentLine = 1;

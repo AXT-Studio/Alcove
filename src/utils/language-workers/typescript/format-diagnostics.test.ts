@@ -4,7 +4,7 @@ import { tsc, type Diagnostic } from "@tsrs/wasm";
 import { describe, expect, it } from "vite-plus/test";
 import { formatTscDiagnostics } from "./format-diagnostics";
 
-const envDts = readFileSync(resolve(process.cwd(), "src/utils/language-adapters/typescript/env.d.ts"), "utf8");
+const envDts = readFileSync(resolve(process.cwd(), "src/utils/language-workers/typescript/env.d.ts"), "utf8");
 
 async function compileTsDiagnostics(code: string): Promise<string> {
     const tsconfig = {

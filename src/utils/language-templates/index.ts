@@ -2,7 +2,7 @@
 // テンプレートコード string 集約
 // ================================================================================================
 
-import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
+import type { SupportedLanguages } from "@/utils/language-workers/protocol";
 
 import typescript_input from "./typescript/input.ts?raw";
 import typescript_solve from "./typescript/solve.ts?raw";

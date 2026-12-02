@@ -10,12 +10,38 @@ import { createBirpc } from "birpc";
 // Workerの選択部分を分離
 // ----------------------------------------------------------------
 
-const getLangAdapterWorker = (_language: SupportedLanguages) => {
-    // 一旦問答無用でPlaintextのWorkerを返すことにする あとで直せ
-    const worker = new Worker(new URL("./../language-workers/plaintext/worker.ts", import.meta.url), {
-        type: "module",
-    });
-    return worker;
+const getLangAdapterWorker = (language: SupportedLanguages) => {
+    // 言語ごとに列挙します (じゃないとViteが解決してくれないので！)
+    switch (language) {
+        case "javascript":
+            return new Worker(new URL("./../language-workers/javascript/worker.ts", import.meta.url), {
+                type: "module",
+            });
+        case "typescript":
+            return new Worker(new URL("./../language-workers/typescript/worker.ts", import.meta.url), {
+                type: "module",
+            });
+        case "brainfuck":
+            return new Worker(new URL("./../language-workers/brainfuck/worker.ts", import.meta.url), {
+                type: "module",
+            });
+        case "lua":
+            return new Worker(new URL("./../language-workers/lua/worker.ts", import.meta.url), {
+                type: "module",
+            });
+        case "python":
+            return new Worker(new URL("./../language-workers/python/worker.ts", import.meta.url), {
+                type: "module",
+            });
+        case "ruby":
+            return new Worker(new URL("./../language-workers/ruby/worker.ts", import.meta.url), {
+                type: "module",
+            });
+        default:
+            return new Worker(new URL("./../language-workers/plaintext/worker.ts", import.meta.url), {
+                type: "module",
+            });
+    }
 };
 
 // ----------------------------------------------------------------

@@ -1,4 +1,4 @@
-import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
+import type { SupportedLanguages } from "@/utils/language-workers/protocol";
 
 export const languageLabel: Record<SupportedLanguages, string> = {
     typescript: "TypeScript",

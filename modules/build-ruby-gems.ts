@@ -16,7 +16,7 @@ import {
     RUBY_GEMS_JSON_RELATIVE_DEST,
     rubyGemsStamp,
     type RubyGemsBundle,
-} from "../src/utils/language-adapters/ruby/gems";
+} from "../src/utils/language-workers/ruby/gems";
 
 type TarEntry = {
     name: string;

@@ -1,8 +1,7 @@
 // ================================================================================================
-// Language Adapter Module: Ruby (ruby.wasm / CRuby 3.4 WASI)
+// Language Adapter Worker: Ruby (ruby.wasm / CRuby 3.4 WASI)
 // ================================================================================================
 
-import type { LanguageAdapterInitSatisfies, LanguageAdapterRunSatisfies } from "@/utils/code-executor/protocol";
 import {
     ConsoleStdout,
     Directory,
@@ -14,9 +13,11 @@ import {
     type Inode,
 } from "@bjorn3/browser_wasi_shim";
 import { RubyVM } from "@ruby/wasm-wasi/dist/vm";
+import { createBirpc } from "birpc";
+import type { CallerAPI, WorkerAPI } from "./../protocol";
 import { RUBY_GEMS_JSON_RELATIVE_DEST, RUBY_WASM_RELATIVE_DEST, type RubyGemsBundle } from "./gems";
 
-export type Ctx = {
+type Ctx = {
     vm: RubyVM;
     root: Directory;
     stdoutChunks: Uint8Array[];
@@ -24,6 +25,8 @@ export type Ctx = {
     enc: TextEncoder;
     dec: TextDecoder;
 };
+
+let ctx: Ctx | null = null;
 
 const isRemoteUrl = (value: string): boolean => /^(?:https?|chrome-extension|moz-extension):\/\//.test(value);
 
@@ -165,121 +168,130 @@ module AlcoveRuntime
 end
 `;
 
-export const init: LanguageAdapterInitSatisfies<Ctx> = async (code, { rootFolderPath }) => {
-    try {
-        const enc = new TextEncoder();
-        const dec = new TextDecoder("utf-8", { fatal: false });
-        const { wasmModule, bundle } = await loadRubyAssets(rootFolderPath);
+const workerApi: WorkerAPI = {
+    prepare: async (code, rootFolderPath) => {
+        try {
+            const enc = new TextEncoder();
+            const dec = new TextDecoder("utf-8", { fatal: false });
+            const { wasmModule, bundle } = await loadRubyAssets(rootFolderPath);
 
-        const gemsDir = gemsDirectoryFromBundle(bundle, enc);
-        const preopen = new PreopenDirectory(
-            "/",
-            new Map<string, Inode>([
-                ["gems", gemsDir],
-                ["main.rb", new File(enc.encode(code))],
-                ["alcove-stdin", new File(new Uint8Array(0))],
-            ]),
-        );
+            const gemsDir = gemsDirectoryFromBundle(bundle, enc);
+            const preopen = new PreopenDirectory(
+                "/",
+                new Map<string, Inode>([
+                    ["gems", gemsDir],
+                    ["main.rb", new File(enc.encode(code))],
+                    ["alcove-stdin", new File(new Uint8Array(0))],
+                ]),
+            );
 
-        const stdoutChunks: Uint8Array[] = [];
-        const stderrChunks: Uint8Array[] = [];
-        const wasi = new WASI(
-            [],
-            [],
-            [
-                new OpenFile(new File([])),
-                new ConsoleStdout((chunk) => {
-                    stdoutChunks.push(chunk.slice());
-                }),
-                new ConsoleStdout((chunk) => {
-                    stderrChunks.push(chunk.slice());
-                }),
-                preopen,
-            ],
-            { debug: false },
-        );
+            const stdoutChunks: Uint8Array[] = [];
+            const stderrChunks: Uint8Array[] = [];
+            const wasi = new WASI(
+                [],
+                [],
+                [
+                    new OpenFile(new File([])),
+                    new ConsoleStdout((chunk) => {
+                        stdoutChunks.push(chunk.slice());
+                    }),
+                    new ConsoleStdout((chunk) => {
+                        stderrChunks.push(chunk.slice());
+                    }),
+                    preopen,
+                ],
+                { debug: false },
+            );
 
-        const { vm } = await RubyVM.instantiateModule({ module: wasmModule, wasip1: wasi });
-        if (!Array.isArray(bundle.loadPaths) || bundle.loadPaths.length === 0) {
-            throw new Error("Ruby gems.json missing loadPaths");
-        }
-        const loadPathArgs = bundle.loadPaths.map((relative) => JSON.stringify(`/gems/${relative}`)).join(", ");
-        vm.eval(`$LOAD_PATH.unshift(${loadPathArgs})`);
-        vm.eval(RUBY_RUNTIME_SETUP_SCRIPT);
+            const { vm } = await RubyVM.instantiateModule({ module: wasmModule, wasip1: wasi });
+            if (!Array.isArray(bundle.loadPaths) || bundle.loadPaths.length === 0) {
+                throw new Error("Ruby gems.json missing loadPaths");
+            }
+            const loadPathArgs = bundle.loadPaths.map((relative) => JSON.stringify(`/gems/${relative}`)).join(", ");
+            vm.eval(`$LOAD_PATH.unshift(${loadPathArgs})`);
+            vm.eval(RUBY_RUNTIME_SETUP_SCRIPT);
 
-        const compileError = vm.eval("AlcoveRuntime.compile_main").toString();
-        stdoutChunks.length = 0;
-        stderrChunks.length = 0;
+            const compileError = vm.eval("AlcoveRuntime.compile_main").toString();
+            stdoutChunks.length = 0;
+            stderrChunks.length = 0;
 
-        if (compileError !== "") {
-            return {
-                status: "CE",
-                message: compileError,
-            };
-        }
+            if (compileError !== "") {
+                return {
+                    status: "CE",
+                    message: compileError,
+                };
+            }
 
-        return {
-            status: "ok",
-            ctx: {
+            ctx = {
                 vm,
                 root: preopen.dir,
                 stdoutChunks,
                 stderrChunks,
                 enc,
                 dec,
-            },
-        };
-    } catch (error) {
-        return {
-            status: "CE",
-            message: formatErrorMessage(error),
-        };
-    }
-};
-
-export const run: LanguageAdapterRunSatisfies<Ctx> = async (ctx, stdin) => {
-    const { vm, root, stdoutChunks, stderrChunks, enc, dec } = ctx;
-    stdoutChunks.length = 0;
-    stderrChunks.length = 0;
-    root.contents.set("alcove-stdin", new File(enc.encode(stdin)));
-
-    try {
-        const rawResult = vm.eval("AlcoveRuntime.run_main").toString();
-        const newlineIndex = rawResult.indexOf("\n");
-        const exitCode = Number(newlineIndex === -1 ? rawResult : rawResult.slice(0, newlineIndex));
-        const errorMessage = newlineIndex === -1 ? "" : rawResult.slice(newlineIndex + 1);
-        const stdout = dec.decode(concatUint8Arrays(stdoutChunks));
-        const stderr = dec.decode(concatUint8Arrays(stderrChunks)).trimEnd();
-
-        if (exitCode === 0) {
+            };
+            return { status: "ok" };
+        } catch (error) {
             return {
-                status: "ok",
-                stdout,
+                status: "CE",
+                message: formatErrorMessage(error),
             };
         }
+    },
+    exec: async (stdin) => {
+        if (ctx == null) return { status: "RE", message: "Run prepare() first." };
+        const { vm, root, stdoutChunks, stderrChunks, enc, dec } = ctx;
+        stdoutChunks.length = 0;
+        stderrChunks.length = 0;
+        root.contents.set("alcove-stdin", new File(enc.encode(stdin)));
 
-        const parts = [stderr, errorMessage].filter(Boolean);
-        return {
-            status: "RE",
-            message: parts.length > 0 ? parts.join("\n") : `Exited with code ${exitCode}`,
-        };
-    } catch (error) {
-        const stdout = dec.decode(concatUint8Arrays(stdoutChunks));
-        const stderr = dec.decode(concatUint8Arrays(stderrChunks)).trimEnd();
+        try {
+            const rawResult = vm.eval("AlcoveRuntime.run_main").toString();
+            const newlineIndex = rawResult.indexOf("\n");
+            const exitCode = Number(newlineIndex === -1 ? rawResult : rawResult.slice(0, newlineIndex));
+            const errorMessage = newlineIndex === -1 ? "" : rawResult.slice(newlineIndex + 1);
+            const stdout = dec.decode(concatUint8Arrays(stdoutChunks));
+            const stderr = dec.decode(concatUint8Arrays(stderrChunks)).trimEnd();
 
-        if (error instanceof WASIProcExit && error.code === 0) {
+            if (exitCode === 0) {
+                return {
+                    status: "ok",
+                    stdout,
+                };
+            }
+
+            const parts = [stderr, errorMessage].filter(Boolean);
             return {
-                status: "ok",
-                stdout,
+                status: "RE",
+                message: parts.length > 0 ? parts.join("\n") : `Exited with code ${exitCode}`,
+            };
+        } catch (error) {
+            const stdout = dec.decode(concatUint8Arrays(stdoutChunks));
+            const stderr = dec.decode(concatUint8Arrays(stderrChunks)).trimEnd();
+
+            if (error instanceof WASIProcExit && error.code === 0) {
+                return {
+                    status: "ok",
+                    stdout,
+                };
+            }
+
+            const thrownMessage =
+                error instanceof WASIProcExit ? `Exited with code ${error.code}` : formatErrorMessage(error);
+            const parts = [stderr, thrownMessage].filter(Boolean);
+            return {
+                status: "RE",
+                message: parts.length > 0 ? parts.join("\n") : "Runtime Error",
             };
         }
-
-        const thrownMessage =
-            error instanceof WASIProcExit ? `Exited with code ${error.code}` : formatErrorMessage(error);
-        const parts = [stderr, thrownMessage].filter(Boolean);
-        return {
-            status: "RE",
-            message: parts.length > 0 ? parts.join("\n") : "Runtime Error",
-        };
-    }
+    },
 };
+
+const rpc = createBirpc<CallerAPI, WorkerAPI>(workerApi, {
+    post: (data) => self.postMessage(data),
+    on: (fn) => {
+        self.addEventListener("message", (event) => fn(event.data));
+    },
+});
+
+await rpc.ready.asEvent();

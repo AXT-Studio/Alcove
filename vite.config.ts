@@ -7,8 +7,8 @@ export default defineConfig({
     fmt: {},
     lint: {
         ignorePatterns: [
-            "src/utils/language-adapters/typescript/env.d.ts",
-            "src/utils/language-adapters/javascript/shims/**",
+            "src/utils/language-workers/typescript/env.d.ts",
+            "src/utils/language-workers/javascript/shims/**",
             "src/utils/language-templates/**",
         ],
         jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],

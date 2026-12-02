@@ -2,7 +2,7 @@
 // Code Executor: Content Script Public API
 // ================================================================================================
 
-import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
+import type { SupportedLanguages } from "@/utils/language-workers/protocol";
 import type { RequestMessageData, ReportMessageData } from "@/utils/code-executor/protocol";
 
 export const executeCode = async (

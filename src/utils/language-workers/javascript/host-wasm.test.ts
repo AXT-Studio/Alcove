@@ -92,7 +92,7 @@ const IMPORT_WASM = wasmBytes([
 ]);
 
 describe("host_wasm bridge with TypeScript + @tsrs/wasm + qjs.wasm", () => {
-    const envDts = readFileSync(resolve(process.cwd(), "src/utils/language-adapters/typescript/env.d.ts"), "utf8");
+    const envDts = readFileSync(resolve(process.cwd(), "src/utils/language-workers/typescript/env.d.ts"), "utf8");
     let qjsMod: WebAssembly.Module;
     let preloadCode: string;
 
@@ -101,7 +101,7 @@ describe("host_wasm bridge with TypeScript + @tsrs/wasm + qjs.wasm", () => {
         qjsMod = await WebAssembly.compile(qjsWasm);
         preloadCode = (
             await esbuild.build({
-                entryPoints: [resolve(process.cwd(), "src/utils/language-adapters/javascript/shims/preload.ts")],
+                entryPoints: [resolve(process.cwd(), "src/utils/language-workers/javascript/shims/preload.ts")],
                 bundle: true,
                 format: "esm",
                 platform: "browser",

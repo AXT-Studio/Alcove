@@ -1,15 +1,13 @@
 // ================================================================================================
-// Landuage Adapter Module: JavaScript
+// Shared QuickJS-NG WASI Runtime (used by JavaScript and TypeScript workers)
 // ================================================================================================
 
-import type { LanguageAdapterInitSatisfies, LanguageAdapterRunSatisfies } from "@/utils/code-executor/protocol";
 import { WASI, File, OpenFile, PreopenDirectory, Directory, wasi, type Inode } from "@bjorn3/browser_wasi_shim";
 import shims from "virtual:qjs-shims";
 import { formatRuntimeError } from "./format-error";
 import { createHostWasmBridge } from "./host-wasm";
 
-// init()からrun()にわたす実行コンテキスト (使い捨て)
-export type Ctx = {
+export type JsRuntimeCtx = {
     code: string;
     wasi: WASI;
     stdoutFile: File;
@@ -18,8 +16,10 @@ export type Ctx = {
     enc: TextEncoder;
 };
 
-// 実行コンテキストの生成
-export const init: LanguageAdapterInitSatisfies<Ctx> = async (code, { rootFolderPath }) => {
+export const initJsRuntime = async (
+    code: string,
+    rootFolderPath: string,
+): Promise<{ status: "ok"; ctx: JsRuntimeCtx } | { status: "CE"; message: string }> => {
     try {
         const enc = new TextEncoder();
         const stdoutFile = new File([]);
@@ -86,14 +86,17 @@ export const init: LanguageAdapterInitSatisfies<Ctx> = async (code, { rootFolder
     }
 };
 
-// 実行
-export const run: LanguageAdapterRunSatisfies<Ctx> = async (ctx, stdin) => {
-    const { code, wasi, instance, enc, stdoutFile, stderrFile } = ctx;
+export const runJsRuntime = async (
+    ctx: JsRuntimeCtx,
+    stdin: string,
+    formatOptions?: { tsCode?: string; sourceMapJson?: string },
+): Promise<{ status: "ok"; stdout: string } | { status: "RE"; message: string }> => {
+    const { code, wasi: systemInterface, instance, enc, stdoutFile, stderrFile } = ctx;
     const dec = new TextDecoder();
     // fds[0]は仮のファイルになっているので、stdinに置き換える
-    wasi.fds[0] = new OpenFile(new File(enc.encode(stdin)));
+    systemInterface.fds[0] = new OpenFile(new File(enc.encode(stdin)));
     try {
-        const exitCode = wasi.start(instance as any);
+        const exitCode = systemInterface.start(instance as any);
         if (exitCode !== 0) throw new Error("Runtime Error");
         return {
             status: "ok",
@@ -105,7 +108,11 @@ export const run: LanguageAdapterRunSatisfies<Ctx> = async (ctx, stdin) => {
         // いずれにせよREメッセージを返さなきゃいけないので、そうする
         const rawStderr = dec.decode(stderrFile.data);
         const message = rawStderr
-            ? formatRuntimeError(rawStderr, { jsCode: code })
+            ? formatRuntimeError(rawStderr, {
+                  jsCode: code,
+                  tsCode: formatOptions?.tsCode,
+                  sourceMapJson: formatOptions?.sourceMapJson,
+              })
             : error instanceof Error
               ? error.message
               : JSON.stringify(error);

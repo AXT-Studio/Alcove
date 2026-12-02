@@ -2,7 +2,7 @@
 // Website Adapter Module: AtCoder
 // ================================================================================================
 
-import type { SupportedLanguages } from "@/utils/language-adapters/protocol";
+import type { SupportedLanguages } from "@/utils/language-workers/protocol";
 import type { WebsiteAdapterModule } from "../common/type";
 
 /** Alcove内におけるサイトのID */

@@ -7,11 +7,11 @@ import * as esbuild from "esbuild";
 import type { Plugin } from "vite-plus";
 
 const SHIM_ENTRIES = {
-    "preload.js": "src/utils/language-adapters/javascript/shims/preload.ts",
-    "node/fs.js": "src/utils/language-adapters/javascript/shims/node/fs.ts",
-    "node/readline.js": "src/utils/language-adapters/javascript/shims/node/readline.ts",
-    "bare/fs.js": "src/utils/language-adapters/javascript/shims/bare/fs.ts",
-    "bare/readline.js": "src/utils/language-adapters/javascript/shims/bare/readline.ts",
+    "preload.js": "src/utils/language-workers/javascript/shims/preload.ts",
+    "node/fs.js": "src/utils/language-workers/javascript/shims/node/fs.ts",
+    "node/readline.js": "src/utils/language-workers/javascript/shims/node/readline.ts",
+    "bare/fs.js": "src/utils/language-workers/javascript/shims/bare/fs.ts",
+    "bare/readline.js": "src/utils/language-workers/javascript/shims/bare/readline.ts",
 } as const;
 
 const VIRTUAL_ID = "virtual:qjs-shims";

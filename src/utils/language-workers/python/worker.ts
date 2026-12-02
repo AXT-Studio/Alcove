@@ -1,18 +1,21 @@
 // ================================================================================================
-// Language Adapter Module: Python (Pyodide)
+// Language Adapter Worker: Python (Pyodide)
 // ================================================================================================
 
-import type { LanguageAdapterInitSatisfies, LanguageAdapterRunSatisfies } from "@/utils/code-executor/protocol";
+import { createBirpc } from "birpc";
 import type { PyodideInterface } from "pyodide";
 import type { PyProxy } from "pyodide/ffi";
+import type { CallerAPI, WorkerAPI } from "./../protocol";
 import { loadAllowlistedPackages } from "./packages";
 
-export type Ctx = {
+type Ctx = {
     pyodide: PyodideInterface;
     internalGlobals: PyProxy;
     enc: TextEncoder;
     dec: TextDecoder;
 };
+
+let ctx: Ctx | null = null;
 
 const isRemoteUrl = (value: string): boolean => /^(?:https?|chrome-extension|moz-extension):\/\//.test(value);
 
@@ -139,108 +142,117 @@ const formatErrorMessage = (error: unknown): string => {
     return String(error);
 };
 
-export const init: LanguageAdapterInitSatisfies<Ctx> = async (code, { rootFolderPath }) => {
-    try {
-        const enc = new TextEncoder();
-        const dec = new TextDecoder();
-        const { pyodide, indexURL } = await loadPyodideInstance(rootFolderPath);
+const workerApi: WorkerAPI = {
+    prepare: async (code, rootFolderPath) => {
+        try {
+            const enc = new TextEncoder();
+            const dec = new TextDecoder();
+            const { pyodide, indexURL } = await loadPyodideInstance(rootFolderPath);
 
-        pyodide.setStdout({ write: (buffer) => buffer.length, isatty: false });
-        pyodide.setStderr({ write: (buffer) => buffer.length, isatty: false });
+            pyodide.setStdout({ write: (buffer) => buffer.length, isatty: false });
+            pyodide.setStderr({ write: (buffer) => buffer.length, isatty: false });
 
-        pyodide.FS.writeFile("/main.py", code);
+            pyodide.FS.writeFile("/main.py", code);
 
-        const internalGlobals = pyodide.toPy({ __alcove_source: code }) as PyProxy;
-        const rawPrepareProxy = pyodide.runPython(PYTHON_PREPARE_SCRIPT, { globals: internalGlobals }) as PyProxy;
-        const [compiledOk, compileErrorMessage, importedModules] = rawPrepareProxy.toJs() as [
-            boolean,
-            string,
-            string[],
-        ];
-        rawPrepareProxy.destroy();
+            const internalGlobals = pyodide.toPy({ __alcove_source: code }) as PyProxy;
+            const rawPrepareProxy = pyodide.runPython(PYTHON_PREPARE_SCRIPT, { globals: internalGlobals }) as PyProxy;
+            const [compiledOk, compileErrorMessage, importedModules] = rawPrepareProxy.toJs() as [
+                boolean,
+                string,
+                string[],
+            ];
+            rawPrepareProxy.destroy();
 
-        if (!compiledOk) {
-            internalGlobals.destroy();
+            if (!compiledOk) {
+                internalGlobals.destroy();
+                return {
+                    status: "CE",
+                    message: compileErrorMessage || "SyntaxError",
+                };
+            }
+
+            await loadAllowlistedPackages(pyodide, importedModules, { indexURL });
+
+            ctx = { pyodide, internalGlobals, enc, dec };
+            return { status: "ok" };
+        } catch (error) {
             return {
                 status: "CE",
-                message: compileErrorMessage || "SyntaxError",
+                message: formatErrorMessage(error),
             };
         }
+    },
+    exec: async (stdin) => {
+        if (ctx == null) return { status: "RE", message: "Run prepare() first." };
+        const { pyodide, internalGlobals, enc, dec } = ctx;
 
-        await loadAllowlistedPackages(pyodide, importedModules, { indexURL });
+        const stdinBytes = enc.encode(stdin);
+        let stdinOffset = 0;
+        pyodide.setStdin({
+            read(buffer) {
+                if (stdinOffset >= stdinBytes.length) return 0;
+                const count = Math.min(buffer.length, stdinBytes.length - stdinOffset);
+                buffer.set(stdinBytes.subarray(stdinOffset, stdinOffset + count));
+                stdinOffset += count;
+                return count;
+            },
+            isatty: false,
+        });
 
-        return {
-            status: "ok",
-            ctx: { pyodide, internalGlobals, enc, dec },
-        };
-    } catch (error) {
-        return {
-            status: "CE",
-            message: formatErrorMessage(error),
-        };
-    }
-};
+        const stdoutChunks: Uint8Array[] = [];
+        const stderrChunks: Uint8Array[] = [];
+        pyodide.setStdout({
+            write(buffer) {
+                stdoutChunks.push(buffer.slice());
+                return buffer.length;
+            },
+            isatty: false,
+        });
+        pyodide.setStderr({
+            write(buffer) {
+                stderrChunks.push(buffer.slice());
+                return buffer.length;
+            },
+            isatty: false,
+        });
 
-export const run: LanguageAdapterRunSatisfies<Ctx> = async (ctx, stdin) => {
-    const { pyodide, internalGlobals, enc, dec } = ctx;
+        try {
+            const rawExecProxy = pyodide.runPython(PYTHON_EXEC_SCRIPT, { globals: internalGlobals }) as PyProxy;
+            const [exitCode, tracebackText] = rawExecProxy.toJs() as [number, string];
+            rawExecProxy.destroy();
 
-    const stdinBytes = enc.encode(stdin);
-    let stdinOffset = 0;
-    pyodide.setStdin({
-        read(buffer) {
-            if (stdinOffset >= stdinBytes.length) return 0;
-            const count = Math.min(buffer.length, stdinBytes.length - stdinOffset);
-            buffer.set(stdinBytes.subarray(stdinOffset, stdinOffset + count));
-            stdinOffset += count;
-            return count;
-        },
-        isatty: false,
-    });
+            const stdout = dec.decode(concatUint8Arrays(stdoutChunks));
+            const stderr = dec.decode(concatUint8Arrays(stderrChunks)).trimEnd();
 
-    const stdoutChunks: Uint8Array[] = [];
-    const stderrChunks: Uint8Array[] = [];
-    pyodide.setStdout({
-        write(buffer) {
-            stdoutChunks.push(buffer.slice());
-            return buffer.length;
-        },
-        isatty: false,
-    });
-    pyodide.setStderr({
-        write(buffer) {
-            stderrChunks.push(buffer.slice());
-            return buffer.length;
-        },
-        isatty: false,
-    });
+            if (exitCode === 0) {
+                return {
+                    status: "ok",
+                    stdout,
+                };
+            }
 
-    try {
-        const rawExecProxy = pyodide.runPython(PYTHON_EXEC_SCRIPT, { globals: internalGlobals }) as PyProxy;
-        const [exitCode, tracebackText] = rawExecProxy.toJs() as [number, string];
-        rawExecProxy.destroy();
-
-        const stdout = dec.decode(concatUint8Arrays(stdoutChunks));
-        const stderr = dec.decode(concatUint8Arrays(stderrChunks)).trimEnd();
-
-        if (exitCode === 0) {
+            const parts = [stderr, tracebackText].filter(Boolean);
             return {
-                status: "ok",
-                stdout,
+                status: "RE",
+                message: parts.length > 0 ? parts.join("\n") : `Exited with code ${exitCode}`,
+            };
+        } catch (error) {
+            const stderr = dec.decode(concatUint8Arrays(stderrChunks)).trimEnd();
+            const errMessage = formatErrorMessage(error);
+            const parts = [stderr, errMessage].filter(Boolean);
+            return {
+                status: "RE",
+                message: parts.join("\n") || "Runtime Error",
             };
         }
-
-        const parts = [stderr, tracebackText].filter(Boolean);
-        return {
-            status: "RE",
-            message: parts.length > 0 ? parts.join("\n") : `Exited with code ${exitCode}`,
-        };
-    } catch (error) {
-        const stderr = dec.decode(concatUint8Arrays(stderrChunks)).trimEnd();
-        const errMessage = formatErrorMessage(error);
-        const parts = [stderr, errMessage].filter(Boolean);
-        return {
-            status: "RE",
-            message: parts.join("\n") || "Runtime Error",
-        };
-    }
+    },
 };
+
+const rpc = createBirpc<CallerAPI, WorkerAPI>(workerApi, {
+    post: (data) => self.postMessage(data),
+    on: (fn) => {
+        self.addEventListener("message", (event) => fn(event.data));
+    },
+});
+
+await rpc.ready.asEvent();
