@@ -1,11 +1,11 @@
 // ================================================================================================
 // Landuage Adapter Module: TypeScript --- Declare (for Monaco, tsc)
-// src/utils/language-adapters/javascript/shims/ によって入るshimの型定義を提供
+// src/utils/language-workers/javascript/shims/ によって入るshimの型定義を提供
 // テスト実行時のトランスパイルのほか、Monaco EditorでTypeScript開いているときもこのd.tsを読み込みます
 // ================================================================================================
 
 // ----------------------------------------------------------------
-// src/utils/language-adapters/javascript/shims/preload.ts
+// src/utils/language-workers/javascript/shims/preload.ts
 // ----------------------------------------------------------------
 
 declare const console: {
@@ -188,7 +188,7 @@ declare namespace WebAssembly {
 }
 
 // ----------------------------------------------------------------
-// src/utils/language-adapters/javascript/shims/node/fs.ts
+// src/utils/language-workers/javascript/shims/node/fs.ts
 // ----------------------------------------------------------------
 
 declare module "node:fs" {
@@ -197,7 +197,7 @@ declare module "node:fs" {
 }
 
 // ----------------------------------------------------------------
-// src/utils/language-adapters/javascript/shims/bare/fs.ts
+// src/utils/language-workers/javascript/shims/bare/fs.ts
 // ----------------------------------------------------------------
 
 declare module "fs" {
