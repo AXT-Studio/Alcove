@@ -198,9 +198,9 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 | ---------: | :------------: | :--------------: | :----------: | :------: |
 | TypeScript |       ✅️       |        ✅️        |      ✅️      |    ✅️    |
 | JavaScript |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
-|     Python |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
-|        Lua |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
-|       Ruby |       ✅️       |        ✅️        |      ✅️      |    ❌️    |
+|     Python |       ✅️       |        ✅️        |      ⚠️      |    ❌️    |
+|        Lua |       ✅️       |        ✅️        |      ⚠️      |    ❌️    |
+|       Ruby |       ✅️       |        ✅️        |      ⚠️      |    ❌️    |
 |  Brainfuck |       ✅️       |        ✅️        |      ❌️      |    ➖️    |
 |  Plaintext |       ✅️       |        ➖️        |      ➖️      |    ➖️    |
 
@@ -241,6 +241,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
         - `numpy`
     - 巨大な整数の文字列変換制限は解除済みです (`sys.set_int_max_str_digits(0)`)
     - ネットワーク通信やローカルファイルI/Oなど、ブラウザサンドボックス外の機能は利用できません
+    - IntelliSenseはPyodide内蔵の`ast.parse`と`jedi`, `parso`を用いた簡易的なものです
 
 #### Lua
 
@@ -252,6 +253,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
     - `io.popen` は未サポート、`os.execute`・`os.tmpname`・`io.tmpfile` は失敗を返します
     - ネットワーク通信やローカルファイルI/Oなど、ブラウザサンドボックス外の機能は利用できません
     - 極端に深い C スタック再帰（`pcall` やメタメソッドの多重ネスト等）はスタックサイズ制限（16MiB）により動作しないことがあります
+    - IntelliSenseは`lua.wasm --compile`と標準ライブラリの静的定義、および`luacheck`を用いた簡易的なものです
 
 #### Ruby
 
@@ -267,6 +269,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
         - `rgl` (`0.6.6`, 依存 gem の `pairing_heap` / `stream` を含む)
         - `faster_prime` (`1.0.2`)
     - スレッド（`Thread`, `Timeout` 等）やネットワーク通信、ローカルファイルI/O、外部プロセス実行など、ブラウザ／WASI サンドボックス外の機能は利用できません
+    - IntelliSenseはRuby内蔵の`Prism`と独自の補完・型推定実装による簡易的なものです
 
 #### Brainfuck
 
@@ -372,30 +375,35 @@ dist/
 modules/ ... WXT Modules
 plugins/ ... Vite Virtual Plugins
 src/
-    components/             ... UI Components (※UIの状態はworkspace.tsのsignals)
+    components/                 ... UI Components (※UIの状態はworkspace.tsのsignals)
     entrypoints/
-        <website>.content/  ... Content Script
-        background/         ... Background Script
-        monaco/             ... Unlisted Page (Monaco Editor Iframe)
-        offscreen/          ... Offscreen Document (for Chrome MV3)
+        <website>.content/      ... Content Script
+        background/             ... Background Script
+        monaco/                 ... Unlisted Page (Monaco Editor Iframe)
+        offscreen/              ... Offscreen Document (for Chrome MV3)
     utils/
-        code-executor/      ... Code Executor (Runner of User codes)
-        language-workers/   ... Language Adapter Workers
+        code-executor/          ... Code Executor (Runner of User codes)
+        language-workers/       ... Language Adapter Workers
             <language>/
                 worker.ts
-        language-templates/ ... Built-in Template of User codes
+        language-templates/     ... Built-in Template of User codes
             <language>/
                 input.ts
                 solve.ts
                 judge.ts
-        monarch-tokenizers/ ... Monaco Editor Syntax Highlighting
+        intellisense-manager/   ... IntelliSense Manager Module
+            mod.ts
+        intellisense-workers/   ... IntelliSense Adapter Worker
+            <language>/
+                worker.ts
+        monarch-tokenizers/     ... Monaco Editor Syntax Highlighting
             <language>/
                 mod.ts
-        storage/            ... Wrapper of WXT Storage
-        test-runner/        ... Test Runner
-        website-adapters/   ... Website Integration
-vite.config.ts              ... Vite+ Config
-wxt.config.ts               ... WXT Config
+        storage/                ... Wrapper of WXT Storage
+        test-runner/            ... Test Runner
+        website-adapters/       ... Website Integration
+vite.config.ts                  ... Vite+ Config
+wxt.config.ts                   ... WXT Config
 README.md
 ```
 
@@ -447,6 +455,16 @@ README.md
     - `src/utils/language-templates/index.ts`でそれらのファイルを`?raw` importし、`template`に足します
 - コードのその行が特定の条件を満たすような行から始まる折りたたみ可能な場所を自動で折りたたみたい場合
     - `src/entrypoints/monaco/autoFold.ts`の`autoFoldRules`に、折りたたみ開始行にマッチする正規表現を追加します
+- 独自のIntelliSenseを追加する場合
+    - `src/utils/intellisense-workers/protocol.ts`の`intelliSenseLanguages`に当該言語を追加します
+    - `src/utils/intellisense-workers/<language>/worker.ts` (新規)
+        - `birpc`を用いて通信相手に`init()`, `diagnose()`, `complete()`, `hover()`, `signatureHelp()`をRPCとして公開するよう書き、`rpc.ready.asEvent()`します
+        - Worker内では`monaco-editor`の値をimportせず、`import type`と`protocol.ts`の定数 (`MarkerSeverity`, `CompletionItemKind`等)を使うようにしてください
+    - `src/utils/intellisense-manager/mod.ts`
+        - `COMPLETION_TRIGGERS`に、当該言語の補完のトリガーとなる文字の配列を追加します
+        - `createIntelliSenseWorker`のswitch文に当該言語を追加します。静的に書かないとViteが解決してくれないので注意
+    - `README.md`
+        - [Supported Programming Languages](#supported-programming-languages)セクションの記述を適切に更新してください
 
 ### 対応サイトの追加手順
 

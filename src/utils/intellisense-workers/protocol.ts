@@ -5,7 +5,7 @@
 import type * as monaco from "monaco-editor";
 import type { SupportedLanguages } from "../language-workers/protocol";
 
-export const intelliSenseLanguages = ["python", "lua", "ruby"] as const;
+export const intelliSenseLanguages = ["python", "lua", "ruby"] as const satisfies SupportedLanguages[];
 
 export type IntelliSenseLanguage = (typeof intelliSenseLanguages)[number];
 
