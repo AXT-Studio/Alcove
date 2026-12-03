@@ -895,7 +895,13 @@
     min-block-size: 0;
 }
 
+#axt-alcove-app .alcove-tabpanel[hidden] {
+    pointer-events: none;
+}
+
 #axt-alcove-app .alcove-tabpanel:not([hidden]) {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
 }

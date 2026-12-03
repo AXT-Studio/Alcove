@@ -13,6 +13,7 @@ export default defineConfig({
             "https://atcoder.jp/contests/abc388/tasks/abc388_a",
             "https://www.share-oj.net/problems/6CSc651DjGVM8uNd4PIiS4",
         ],
+        chromiumArgs: ["--remote-debugging-port=9222"],
     },
     manifest: ({ browser, manifestVersion }) => {
         return {
