@@ -30,7 +30,7 @@ A browser extension that adds a self-contained code editor and tester directly t
             // resourcesは modules/download-public-assets.ts の relativeDest と対応する。
             web_accessible_resources: [
                 {
-                    matches: ["https://atcoder.jp/*"],
+                    matches: ["https://atcoder.jp/*", "https://www.share-oj.net/*"],
                     resources: [
                         "/wasm/qjs.wasm",
                         "/wasm/lua.wasm",

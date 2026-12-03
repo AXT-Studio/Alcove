@@ -7,7 +7,7 @@ A browser extension that adds a self-contained code editor and tester directly t
 
 - Supported Browsers: Chromium-based or Firefox-based browsers
 - Supported Languages: TypeScript, JavaScript, Python, Lua, Ruby, Brainfuck, Text
-- Supported Websites: AtCoder
+- Supported Websites: AtCoder, ShareOJ
 
 ## License
 
@@ -179,9 +179,10 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 
 この拡張機能の各機能は、以下の競技プログラミングコンテストサイトに対応しています。
 
-|                        Website | Edit/Test Code | Sample Testcase | Submit Button |
-| -----------------------------: | :------------: | :-------------: | :-----------: |
-| [AtCoder](https://atcoder.jp/) |       ✅️       |       ✅️        |      ⚠️       |
+|                              Website | Edit/Test Code | Sample Testcase | Submit Button |
+| -----------------------------------: | :------------: | :-------------: | :-----------: |
+|       [AtCoder](https://atcoder.jp/) |       ✅️       |       ✅️        |      ⚠️       |
+| [ShareOJ](https://www.share-oj.net/) |       ✅️       |       ✅️        |      ⚠️       |
 
 #### AtCoder
 
@@ -189,6 +190,14 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
     - ただし、`https://atcoder.jp/contests/*/tasks/*/editorial/`を除く
 - 制約
     - AlcoveのUI上の提出ボタンは、問題ページ下部の提出欄へのコピペ・言語選択・ページ下部へのスクロールのみを行います
+
+#### ShareOJ
+
+- 対応ページ: `https://www.share-oj.net/problems/*`
+    - ただし、`?view=editorial`・`?view=submissions`・`?view=my-submissions` などクエリ文字列を含むURLを除く
+- 制約
+    - AlcoveのUI上の提出ボタンは、問題ページ下部の提出欄へのコピペ・言語選択・ページ下部へのスクロールのみを行います（ShareOJにログインしていない場合や、LuaなどShareOJが未対応の言語を選択している場合は動作しません）
+    - サンプルテストケースはShareOJのテストケースとして登録されたサンプルを取得します（問題文のMarkdown内にのみ記述された入出力例は取得されません）
 
 ### Supported Programming Languages
 

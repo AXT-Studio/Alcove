@@ -96,16 +96,62 @@ export const hasWrongCase = computed(() => customResults.value.some((result) => 
 let problem: ProblemStorage | null = null;
 let globals: GlobalStorage | null = null;
 let website: WebsiteAdapterModule | null = null;
-let initPromise: Promise<boolean> | null = null;
+let workspaceGeneration = 0;
+let detachPageListeners: (() => void) | null = null;
 let filesTimer = 0;
 let filesSaveToken = 0;
 let manualTimer = 0;
 let manualSaveToken = 0;
 let customAbort: AbortController | null = null;
 
+function resetProblemState(): void {
+    ready.value = false;
+    bootError.value = "";
+    saveNote.value = "";
+    files.value = [];
+    currentEditId.value = "";
+    currentTab.value = "sample";
+    submitTargetId.value = "";
+    manualInput.value = "";
+    manualExpected.value = "";
+    manualActual.value = "";
+    manualStatus.value = "idle";
+    manualDetail.value = "";
+    manualError.value = "";
+    manualJdgId.value = "builtin";
+    manualSolLimit.value = SAMPLE_LIMIT;
+    sampleList.value = [];
+    sampleStatus.value = {};
+    sampleError.value = "";
+    statusMessage.value = "";
+    customGenId.value = "";
+    customRefId.value = "none";
+    customSolId.value = "";
+    customJdgId.value = "builtin";
+    clearCustomResult();
+    runLock.value = null;
+    pendingDeleteId.value = null;
+    submitNote.value = "";
+    submitting.value = false;
+}
+
+export function disposeWorkspace(): void {
+    flushPendingSaves();
+    customAbort?.abort();
+    customAbort = null;
+    ++workspaceGeneration;
+    detachPageListeners?.();
+    detachPageListeners = null;
+    problem = null;
+    website = null;
+    ready.value = false;
+}
+
 export function initWorkspace(adapter: WebsiteAdapterModule): Promise<boolean> {
-    initPromise ??= loadWorkspace(adapter);
-    return initPromise;
+    disposeWorkspace();
+    const generation = ++workspaceGeneration;
+    resetProblemState();
+    return loadWorkspace(adapter, generation);
 }
 
 export function snapCount(value: number): number {
@@ -483,7 +529,8 @@ export async function submitCode(): Promise<void> {
     }
 }
 
-async function loadWorkspace(adapter: WebsiteAdapterModule): Promise<boolean> {
+async function loadWorkspace(adapter: WebsiteAdapterModule, generation: number): Promise<boolean> {
+    const stale = () => generation !== workspaceGeneration;
     try {
         website = adapter;
         globals = new GlobalStorage();
@@ -492,6 +539,7 @@ async function loadWorkspace(adapter: WebsiteAdapterModule): Promise<boolean> {
             editorFontSize: DEFAULT_EDITOR_FONT_SIZE,
             editorWrapWord: false,
         });
+        if (stale()) return false;
         const language =
             storedConfig && isSupportedLanguage(storedConfig.defaultLanguage)
                 ? storedConfig.defaultLanguage
@@ -515,6 +563,7 @@ async function loadWorkspace(adapter: WebsiteAdapterModule): Promise<boolean> {
                 editorFontSize: fontSize,
                 editorWrapWord: wrapWord,
             });
+            if (stale()) return false;
         }
         defaultLanguage.value = language;
         editorFontSize.value = fontSize;
@@ -523,6 +572,7 @@ async function loadWorkspace(adapter: WebsiteAdapterModule): Promise<boolean> {
         const store = new ProblemStorage(adapter.siteId, adapter.getProblemId(location.href));
         problem = store;
         let nextFiles = parseFiles(await store.getItem("userCodes"));
+        if (stale()) return false;
         if (!nextFiles.some((file) => file.kind === "Solve")) {
             nextFiles = [
                 ...nextFiles,
@@ -535,6 +585,7 @@ async function loadWorkspace(adapter: WebsiteAdapterModule): Promise<boolean> {
                 },
             ];
             await store.setItem("userCodes", serialize(nextFiles));
+            if (stale()) return false;
         }
         files.value = nextFiles;
 
@@ -543,22 +594,29 @@ async function loadWorkspace(adapter: WebsiteAdapterModule): Promise<boolean> {
         if (!main) throw new Error("Solve file missing");
 
         const storedEdit = await store.getItem("currentEditCode");
+        if (stale()) return false;
         const edit = keepId(storedEdit, nextFiles) ?? main.uuid;
         if (edit !== storedEdit) await store.setItem("currentEditCode", edit);
+        if (stale()) return false;
         currentEditId.value = edit;
 
         const storedSubmit = await store.getItem("currentSubmitTargetCode");
+        if (stale()) return false;
         const submit = keepSolveId(storedSubmit, solves) ?? main.uuid;
         if (submit !== storedSubmit) await store.setItem("currentSubmitTargetCode", submit);
+        if (stale()) return false;
         submitTargetId.value = submit;
 
         const storedTab = await store.getItem("currentTab");
+        if (stale()) return false;
         const tab: Tab =
             storedTab === "custom" || storedTab === "manual" || storedTab === "sample" ? storedTab : "sample";
         if (tab !== storedTab) await store.setItem("currentTab", tab);
+        if (stale()) return false;
         currentTab.value = tab;
 
         const manual = await store.getItem("manualTestcase");
+        if (stale()) return false;
         manualInput.value = manual && typeof manual.input === "string" ? manual.input : "";
         manualExpected.value = manual && typeof manual.expected === "string" ? manual.expected : "";
 
@@ -570,23 +628,31 @@ async function loadWorkspace(adapter: WebsiteAdapterModule): Promise<boolean> {
 
         try {
             const samples = await adapter.getSamples(document);
+            if (stale()) return false;
             sampleList.value = [...samples.entries()].map(([name, sample]) => ({
                 name,
                 input: sample.input,
                 output: sample.output,
             }));
         } catch (error) {
+            if (stale()) return false;
             console.error(error);
             sampleList.value = [];
             sampleError.value = "Could not read samples.";
         }
 
-        document.addEventListener("visibilitychange", () => {
+        const onVisibilityChange = () => {
             if (document.visibilityState === "hidden") flushPendingSaves();
-        });
+        };
+        document.addEventListener("visibilitychange", onVisibilityChange);
         window.addEventListener("pagehide", flushPendingSaves);
+        detachPageListeners = () => {
+            document.removeEventListener("visibilitychange", onVisibilityChange);
+            window.removeEventListener("pagehide", flushPendingSaves);
+        };
         return true;
     } catch (error) {
+        if (stale()) return false;
         console.error(error);
         bootError.value = "Could not open this problem.";
         return false;
