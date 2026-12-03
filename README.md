@@ -77,6 +77,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 > 以下の点には留意すると良いかもしれません。
 >
 > - ファイルの名前に拡張子を書いても言語判定には反映されません
+> - 提出ボタンは、問題ページ下部の提出欄へのコピペ・言語選択・ページ下部へのスクロールのみを行います
 
 #### テスト実行UI
 
@@ -181,22 +182,19 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 
 |                              Website | Edit/Test Code | Sample Testcase | Submit Button |
 | -----------------------------------: | :------------: | :-------------: | :-----------: |
-|       [AtCoder](https://atcoder.jp/) |       ✅️       |       ✅️        |      ⚠️       |
-| [ShareOJ](https://www.share-oj.net/) |       ✅️       |       ✅️        |      ⚠️       |
+|       [AtCoder](https://atcoder.jp/) |       ✅️       |       ✅️        |      ✅️       |
+| [ShareOJ](https://www.share-oj.net/) |       ✅️       |       ✅️        |      ✅️       |
 
 #### AtCoder
 
 - 対応ページ: `https://atcoder.jp/contests/*/tasks/*`
     - ただし、`https://atcoder.jp/contests/*/tasks/*/editorial/`を除く
-- 制約
-    - AlcoveのUI上の提出ボタンは、問題ページ下部の提出欄へのコピペ・言語選択・ページ下部へのスクロールのみを行います
 
 #### ShareOJ
 
 - 対応ページ: `https://www.share-oj.net/problems/*`
-    - ただし、`?view=editorial`・`?view=submissions`・`?view=my-submissions` などクエリ文字列を含むURLを除く
+    - ただし、`?view=editorial`・`?view=submissions`・`?view=my-submissions` のようなクエリ文字列を含むURLを除く
 - 制約
-    - AlcoveのUI上の提出ボタンは、問題ページ下部の提出欄へのコピペ・言語選択・ページ下部へのスクロールのみを行います（ShareOJにログインしていない場合や、LuaなどShareOJが未対応の言語を選択している場合は動作しません）
     - サンプルテストケースはShareOJのテストケースとして登録されたサンプルを取得します（問題文のMarkdown内にのみ記述された入出力例は取得されません）
 
 ### Supported Programming Languages
