@@ -9,7 +9,11 @@ export default defineConfig({
     srcDir: "src",
     outDir: "dist",
     webExt: {
-        startUrls: ["https://atcoder.jp/contests/abc388/tasks/abc388_a"],
+        startUrls: [
+            "https://atcoder.jp/contests/abc388/tasks/abc388_a",
+            "https://www.share-oj.net/problems/6CSc651DjGVM8uNd4PIiS4",
+        ],
+        chromiumArgs: ["--remote-debugging-port=9222"],
     },
     manifest: ({ browser, manifestVersion }) => {
         return {
@@ -26,11 +30,19 @@ A browser extension that adds a self-contained code editor and tester directly t
             content_security_policy: {
                 extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self' ws:;",
             },
+            browser_specific_settings: {
+                gecko: {
+                    id: "alcove@axtech.dev",
+                    data_collection_permissions: {
+                        required: ["none"], // This extension does not collect or transmit any data
+                    },
+                },
+            },
             // MV3形式で書く。MV2ビルドではWXTが文字列配列へ変換する。
             // resourcesは modules/download-public-assets.ts の relativeDest と対応する。
             web_accessible_resources: [
                 {
-                    matches: ["https://atcoder.jp/*"],
+                    matches: ["https://atcoder.jp/*", "https://www.share-oj.net/*"],
                     resources: [
                         "/wasm/qjs.wasm",
                         "/wasm/lua.wasm",
@@ -52,14 +64,6 @@ A browser extension that adds a self-contained code editor and tester directly t
                     ],
                 },
             ],
-            browser_specific_settings: {
-                gecko: {
-                    id: "alcove@axtech.dev",
-                    data_collection_permissions: {
-                        required: ["none"], // This extension does not collect or transmit any data
-                    },
-                },
-            },
         };
     },
     zip: {

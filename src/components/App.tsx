@@ -4,7 +4,7 @@ import type { WebsiteAdapterModule } from "@/utils/website-adapters/common/type"
 import { BottomPanel } from "./BottomPanel";
 import { DeleteDialog, Header } from "./Header";
 import { MonacoHost } from "./MonacoHost";
-import { bootError, initWorkspace, ready, statusMessage } from "./workspace";
+import { bootError, disposeWorkspace, initWorkspace, ready, statusMessage } from "./workspace";
 
 export const App = (props: { adapter: WebsiteAdapterModule }) => {
     useEffect(() => {
@@ -14,6 +14,7 @@ export const App = (props: { adapter: WebsiteAdapterModule }) => {
         });
         return () => {
             live = false;
+            disposeWorkspace();
         };
     }, [props.adapter]);
 
