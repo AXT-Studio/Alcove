@@ -34,6 +34,7 @@ A browser extension that adds a self-contained code editor and tester directly t
                     resources: [
                         "/wasm/qjs.wasm",
                         "/wasm/lua.wasm",
+                        "/lua/luacheck.json",
                         "/wasm/ruby+stdlib.wasm",
                         "/ruby/gems.json",
                         "/pyodide/pyodide.mjs",
@@ -45,6 +46,8 @@ A browser extension that adds a self-contained code editor and tester directly t
                         "/pyodide/sortedcontainers-2.4.0-py2.py3-none-any.whl",
                         "/pyodide/more_itertools-11.0.1-py3-none-any.whl",
                         "/pyodide/ac_library_python-0.1.0-py3-none-any.whl",
+                        "/pyodide/jedi-0.19.2-py2.py3-none-any.whl",
+                        "/pyodide/parso-0.8.6-py2.py3-none-any.whl",
                         "monaco.html",
                     ],
                 },

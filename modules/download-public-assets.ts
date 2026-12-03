@@ -61,6 +61,18 @@ const externalPublicAssets: ExternalPublicAsset[] = [
         localPath: ".build_cache/pyodide/ac_library_python-0.1.0-py3-none-any.whl",
         relativeDest: "pyodide/ac_library_python-0.1.0-py3-none-any.whl",
     },
+    {
+        url: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/jedi-0.19.2-py2.py3-none-any.whl",
+        sha256: "14346bd3f7aabb699b9e1223afdfae706f9a391212659d2cbf74c66c715095b4",
+        localPath: ".build_cache/pyodide/jedi-0.19.2-py2.py3-none-any.whl",
+        relativeDest: "pyodide/jedi-0.19.2-py2.py3-none-any.whl",
+    },
+    {
+        url: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/parso-0.8.6-py2.py3-none-any.whl",
+        sha256: "6a4e296bc54f0e3489ce61ff9f30e9538dc382bdae10fa6413b34000883385d8",
+        localPath: ".build_cache/pyodide/parso-0.8.6-py2.py3-none-any.whl",
+        relativeDest: "pyodide/parso-0.8.6-py2.py3-none-any.whl",
+    },
 ];
 
 // ----------------------------------------------------------------
