@@ -1,8 +1,8 @@
 # AyaExpTech Alcove
 
-![Icon](https://axtech.dev/icons/AyaExpTech/alcove.svg)
+[![README](https://img.shields.io/badge/README-gray?logo=github&logoColor=white)](https://github.com/AXT-Studio/Alcove) [![Chrome Web Store: Click to Install](https://img.shields.io/badge/Click_to_Install-brightgreen?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/atcoder-in-browser-playgr/peebgngcbbimicflmefcmbobenpfbnok) [![Firefox Add-ons: Click to Install](https://img.shields.io/badge/Click_to_Install-orange?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/ja/firefox/addon/atcoder-in-browser-playground/)
 
-<!-- TODO: あとでここに GitHub Release, Chrome Web Store, Firefox Add-ons の3つのバッジを置く -->
+![Icon](https://axtech.dev/icons/AyaExpTech/alcove.svg)
 
 競技プログラミングの問題ページに、ブラウザ上で動作が完結するコードエディター・テスターを追加するWeb拡張機能。  
 A browser extension that adds a self-contained code editor and tester directly to competitive programming problem pages.
