@@ -111,8 +111,10 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 実行回数や実行時間制限を指定することができます。  
 また、ACとならなかったケースは「Copy Wrong Case」ボタンでManualタブにコピーすることができます。
 
+<!--
 > [!NOTE]
-> このタブの使用方法の実例は、記事「TODO」もご覧ください。
+> このタブの使用方法の実例は、記事「(TODO: 記事を書いてここに載せる)」もご覧ください。
+-->
 
 ##### 3. Manual
 
