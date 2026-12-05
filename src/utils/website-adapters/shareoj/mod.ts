@@ -94,6 +94,44 @@ const runtimeByLanguage: Record<SupportedLanguages, string | null> = {
     ruby: "ruby40",
 };
 
+type CodeMirror6EditorView = {
+    state?: {
+        doc?: {
+            length?: number;
+        };
+    };
+    dispatch?: (tr: unknown) => void;
+};
+
+type CodeMirror6DomNode = {
+    view?: CodeMirror6EditorView;
+    root?: CodeMirror6DomNode;
+    rootView?: CodeMirror6DomNode;
+};
+
+type FirefoxWrappedElement = HTMLElement & {
+    wrappedJSObject?: {
+        cmTile?: CodeMirror6DomNode;
+        cmView?: CodeMirror6DomNode;
+    };
+};
+
+type CloneIntoFn = <T>(value: T, targetScope: object) => T;
+
+function tryReplaceViaCodeMirrorView(cmContent: HTMLElement, code: string, document: Document): boolean {
+    const wrapped = (cmContent as FirefoxWrappedElement).wrappedJSObject;
+    if (!wrapped) return false;
+    const node = wrapped.cmTile ?? wrapped.cmView;
+    const view = node?.view ?? node?.root?.view ?? node?.rootView?.view;
+    const docLength = view?.state?.doc?.length;
+    if (!view || typeof view.dispatch !== "function" || typeof docLength !== "number") return false;
+    const clone = (globalThis as { cloneInto?: CloneIntoFn }).cloneInto;
+    if (typeof clone !== "function") return false;
+    const transaction = clone({ changes: { from: 0, to: docLength, insert: code } }, document.defaultView ?? view);
+    view.dispatch(transaction);
+    return true;
+}
+
 /** コードの提出、あるいはその準備を行います。成功したらtrue、失敗したらfalseで解決します */
 const tryPrepareSubmit: WebsiteAdapterModule["tryPrepareSubmit"] = async (
     code,
@@ -119,6 +157,8 @@ const tryPrepareSubmit: WebsiteAdapterModule["tryPrepareSubmit"] = async (
 
         formSection.scrollIntoView({ behavior: "smooth" });
         cmContent.focus({ preventScroll: true });
+
+        if (tryReplaceViaCodeMirrorView(cmContent, code, document)) return true;
 
         const isMac = /Mac/i.test(navigator.platform);
         cmContent.dispatchEvent(
