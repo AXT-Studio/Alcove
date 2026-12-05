@@ -69,6 +69,12 @@ A browser extension that adds a self-contained code editor and tester directly t
     zip: {
         excludeSources: [".build_cache"],
     },
+    modules: ["@wxt-dev/auto-icons"],
+    autoIcons: {
+        baseIconPath: "assets/icon.svg",
+        sizes: [128, 96, 48, 32, 16],
+        developmentIndicator: "grayscale",
+    },
     vite: (env) => ({
         plugins: [
             preact(),
