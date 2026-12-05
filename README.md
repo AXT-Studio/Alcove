@@ -1,5 +1,7 @@
 # AyaExpTech Alcove
 
+![Icon](./src/assets/icon.svg)
+
 <!-- TODO: あとでここに GitHub Release, Chrome Web Store, Firefox Add-ons の3つのバッジを置く -->
 
 競技プログラミングの問題ページに、ブラウザ上で動作が完結するコードエディター・テスターを追加するWeb拡張機能。  
