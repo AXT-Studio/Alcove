@@ -1,6 +1,6 @@
 # AyaExpTech Alcove
 
-![Icon](./src/assets/icon.svg)
+![Icon](https://axtech.dev/icons/AyaExpTech/alcove.svg)
 
 <!-- TODO: あとでここに GitHub Release, Chrome Web Store, Firefox Add-ons の3つのバッジを置く -->
 
