@@ -370,7 +370,7 @@ vp exec wxt prepare
 一時的なアドオンの読み込みは`about:debugging#/runtime/this-firefox`から行えます。
 
 AMO申請時、審査担当者にビルド手順を伝達してください。
-(`wxt.config.ts`の`version`フィールドにある拡張機能のバージョンをちゃんと編集すること！)
+(`wxt.config.ts`と`package.json`の`version`フィールドにある拡張機能のバージョンをちゃんと編集すること！)
 
 ```
 Requires: Vite+
