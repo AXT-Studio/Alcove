@@ -45,6 +45,8 @@ function createMockSubmitDocument(options: {
     hasSelect?: boolean;
     hasEditor?: boolean;
     runtimeValues?: string[];
+    wrappedJSObject?: unknown;
+    defaultView?: object;
 }) {
     const dispatchedOnSelect: Event[] = [];
     const dispatchedOnEditor: Event[] = [];
@@ -66,6 +68,7 @@ function createMockSubmitDocument(options: {
             dispatchedOnEditor.push(event);
             return true;
         },
+        ...(options.wrappedJSObject !== undefined ? { wrappedJSObject: options.wrappedJSObject } : {}),
     };
 
     const formSectionEl = {
@@ -78,6 +81,7 @@ function createMockSubmitDocument(options: {
     };
 
     const mockDocument = {
+        ...(options.defaultView !== undefined ? { defaultView: options.defaultView } : {}),
         querySelector: (selector: string) => {
             if (selector === "section.submission-form") return options.hasForm === false ? null : formSectionEl;
             return null;
@@ -213,5 +217,157 @@ describe("shareoj website adapter", () => {
         const del = dispatchedOnEditor[1] as MockKeyboardEvent;
         expect(del.type).toBe("keydown");
         expect(del.key).toBe("Backspace");
+    });
+
+    it("replaces CodeMirror 6 document via wrappedJSObject.cmTile.view.dispatch and cloneInto on Firefox", async () => {
+        stubDomGlobals("MacIntel");
+        const dispatch = vi.fn();
+        const clonedMarker = { cloned: true };
+        const cloneInto = vi.fn(() => clonedMarker);
+        vi.stubGlobal("cloneInto", cloneInto);
+
+        const defaultView = { location: { href: "https://www.share-oj.net/problems/5GUREZnOVgTsDPKqiPr5Sw" } };
+        const { mockDocument, selectEl, dispatchedOnSelect, dispatchedOnEditor, scrollIntoView, focus } =
+            createMockSubmitDocument({
+                defaultView,
+                wrappedJSObject: {
+                    cmTile: {
+                        view: {
+                            state: { doc: { length: 18 } },
+                            dispatch,
+                        },
+                    },
+                },
+            });
+
+        const ok = await tryPrepareSubmit("console.log(7);", "typescript", mockDocument);
+        expect(ok).toBe(true);
+        expect(selectEl.value).toBe("typescript-bun14");
+        expect(dispatchedOnSelect.map((e) => e.type)).toEqual(["change"]);
+        expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth" });
+        expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+        expect(cloneInto).toHaveBeenCalledWith(
+            { changes: { from: 0, to: 18, insert: "console.log(7);" } },
+            defaultView,
+        );
+        expect(dispatch).toHaveBeenCalledWith(clonedMarker);
+        expect(dispatchedOnEditor).toHaveLength(0);
+    });
+
+    it("resolves cmTile.root.view and replaces with empty code on Firefox", async () => {
+        stubDomGlobals("Linux x86_64");
+        const dispatch = vi.fn();
+        const cloneInto = vi.fn(<T>(value: T) => value);
+        vi.stubGlobal("cloneInto", cloneInto);
+
+        const rootViewObj = {
+            state: { doc: { length: 9 } },
+            dispatch,
+        };
+        const { mockDocument, dispatchedOnEditor } = createMockSubmitDocument({
+            wrappedJSObject: {
+                cmTile: {
+                    root: {
+                        view: rootViewObj,
+                    },
+                },
+            },
+        });
+
+        const ok = await tryPrepareSubmit("", "python", mockDocument);
+        expect(ok).toBe(true);
+        expect(cloneInto).toHaveBeenCalledWith({ changes: { from: 0, to: 9, insert: "" } }, rootViewObj);
+        expect(dispatch).toHaveBeenCalledWith({ changes: { from: 0, to: 9, insert: "" } });
+        expect(dispatchedOnEditor).toHaveLength(0);
+    });
+
+    it("replaces CodeMirror 6 document via wrappedJSObject.cmView.view.dispatch and cloneInto on Firefox", async () => {
+        stubDomGlobals("MacIntel");
+        const dispatch = vi.fn();
+        const clonedMarker = { cloned: true };
+        const cloneInto = vi.fn(() => clonedMarker);
+        vi.stubGlobal("cloneInto", cloneInto);
+
+        const defaultView = { location: { href: "https://www.share-oj.net/problems/5GUREZnOVgTsDPKqiPr5Sw" } };
+        const { mockDocument, selectEl, dispatchedOnSelect, dispatchedOnEditor, scrollIntoView, focus } =
+            createMockSubmitDocument({
+                defaultView,
+                wrappedJSObject: {
+                    cmView: {
+                        view: {
+                            state: { doc: { length: 12 } },
+                            dispatch,
+                        },
+                    },
+                },
+            });
+
+        const ok = await tryPrepareSubmit("console.log(42);", "typescript", mockDocument);
+        expect(ok).toBe(true);
+        expect(selectEl.value).toBe("typescript-bun14");
+        expect(dispatchedOnSelect.map((e) => e.type)).toEqual(["change"]);
+        expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth" });
+        expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+        expect(cloneInto).toHaveBeenCalledWith(
+            { changes: { from: 0, to: 12, insert: "console.log(42);" } },
+            defaultView,
+        );
+        expect(dispatch).toHaveBeenCalledWith(clonedMarker);
+        expect(dispatchedOnEditor).toHaveLength(0);
+    });
+
+    it("resolves cmView.rootView.view and replaces with empty code on Firefox", async () => {
+        stubDomGlobals("Linux x86_64");
+        const dispatch = vi.fn();
+        const cloneInto = vi.fn(<T>(value: T) => value);
+        vi.stubGlobal("cloneInto", cloneInto);
+
+        const rootViewObj = {
+            state: { doc: { length: 5 } },
+            dispatch,
+        };
+        const { mockDocument, dispatchedOnEditor } = createMockSubmitDocument({
+            wrappedJSObject: {
+                cmView: {
+                    rootView: {
+                        view: rootViewObj,
+                    },
+                },
+            },
+        });
+
+        const ok = await tryPrepareSubmit("", "python", mockDocument);
+        expect(ok).toBe(true);
+        expect(cloneInto).toHaveBeenCalledWith({ changes: { from: 0, to: 5, insert: "" } }, rootViewObj);
+        expect(dispatch).toHaveBeenCalledWith({ changes: { from: 0, to: 5, insert: "" } });
+        expect(dispatchedOnEditor).toHaveLength(0);
+    });
+
+    it("falls back to KeyboardEvent + ClipboardEvent when wrappedJSObject lacks cmView or cloneInto is unavailable", async () => {
+        stubDomGlobals("MacIntel");
+        vi.stubGlobal("cloneInto", vi.fn());
+        const { mockDocument: noCmViewDoc, dispatchedOnEditor: noCmViewEvents } = createMockSubmitDocument({
+            wrappedJSObject: {},
+        });
+        expect(await tryPrepareSubmit("print(1)", "python", noCmViewDoc)).toBe(true);
+        expect(noCmViewEvents).toHaveLength(2);
+        expect((noCmViewEvents[1] as MockClipboardEvent).type).toBe("paste");
+
+        vi.stubGlobal("cloneInto", undefined);
+        const dispatch = vi.fn();
+        const { mockDocument: noCloneDoc, dispatchedOnEditor: noCloneEvents } = createMockSubmitDocument({
+            wrappedJSObject: {
+                cmView: {
+                    view: {
+                        state: { doc: { length: 3 } },
+                        dispatch,
+                    },
+                },
+            },
+        });
+        expect(await tryPrepareSubmit("print(2)", "python", noCloneDoc)).toBe(true);
+        expect(dispatch).not.toHaveBeenCalled();
+        expect(noCloneEvents).toHaveLength(2);
+        expect((noCloneEvents[1] as MockClipboardEvent).type).toBe("paste");
     });
 });
