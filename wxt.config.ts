@@ -17,7 +17,7 @@ export default defineConfig({
     },
     manifest: ({ browser, manifestVersion }) => {
         return {
-            version: "1.0.1",
+            version: "1.0.2",
             name: "AyaExpTech Alcove",
             description: `競技プログラミングの問題ページに、ブラウザ上で動作が完結するコードエディター・テスターを追加するWeb拡張機能。`,
             permissions: [
@@ -37,29 +37,10 @@ export default defineConfig({
                 },
             },
             // MV3形式で書く。MV2ビルドではWXTが文字列配列へ変換する。
-            // resourcesは modules/download-public-assets.ts の relativeDest と対応する。
             web_accessible_resources: [
                 {
                     matches: ["https://atcoder.jp/*", "https://www.share-oj.net/*"],
-                    resources: [
-                        "/wasm/qjs.wasm",
-                        "/wasm/lua.wasm",
-                        "/lua/luacheck.json",
-                        "/wasm/ruby+stdlib.wasm",
-                        "/ruby/gems.json",
-                        "/pyodide/pyodide.mjs",
-                        "/pyodide/pyodide.asm.mjs",
-                        "/pyodide/pyodide.asm.wasm",
-                        "/pyodide/pyodide-lock.json",
-                        "/pyodide/python_stdlib.zip",
-                        "/pyodide/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
-                        "/pyodide/sortedcontainers-2.4.0-py2.py3-none-any.whl",
-                        "/pyodide/more_itertools-11.0.1-py3-none-any.whl",
-                        "/pyodide/ac_library_python-0.1.0-py3-none-any.whl",
-                        "/pyodide/jedi-0.19.2-py2.py3-none-any.whl",
-                        "/pyodide/parso-0.8.6-py2.py3-none-any.whl",
-                        "monaco.html",
-                    ],
+                    resources: ["monaco.html"],
                 },
             ],
         };
