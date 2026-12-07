@@ -456,8 +456,6 @@ README.md
     - GitHub Releasesなど外部ファイルをダウンロードして拡張機能に同梱したい場合、`modules/download-public-assets.ts`が使えます
         - `externalPublicAssets`に新しく登録を追加すれば以降のビルドで適用されます
         - `localPath`(ローカルでの保存先)は`.build_cache`フォルダを使ってください。gitignoreされていてこのために用意したディレクトリです
-    - Public Assetsを追加する場合、`wxt.config.ts`の`web_accessible_resources`にも記述を追加する必要があることに注意してください
-        - `modules/copy-public-assets.ts`, `modules/download-public-assets.ts`を使った場合にこっちの編集を忘れないように！
 
 また、任意で以下を追加することもできます。
 
