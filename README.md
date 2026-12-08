@@ -270,7 +270,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 
 - Alcove内実行方法: [`ruby.wasm`](https://github.com/ruby/ruby.wasm) (`@ruby/3.4-wasm-wasi` `2.10.1` / CRuby 3.4.1)
 - 想定ジャッジ
-    - AtCoder: `Ruby (CRuby 3.4.5)`
+    - AtCoder: `Ruby 3.4 (ruby 3.4.5)`
 - 制約
     - 実行環境が CRuby 3.4.1 ベースのため、想定ジャッジ (CRuby 3.4.5) と一部のパッチレベルの挙動やエラー表記に差異がある場合があります
     - 利用可能な外部ライブラリ（gem）は純 Ruby 実装の以下に限定されます（`rbtree`, `sorted_set`, `bit_utils`, `or-tools` などの C 拡張 gem や、`bigdecimal` など一部 C 拡張を含むライブラリは利用できません）
