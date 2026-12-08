@@ -365,17 +365,7 @@ vp run postinstall
 vp exec wxt prepare
 ```
 
-### Firefox版開発・提出時の諸注意
-
-一時的なアドオンの読み込みは`about:debugging#/runtime/this-firefox`から行えます。
-
-AMO申請時、審査担当者にビルド手順を伝達してください。
-(`wxt.config.ts`と`package.json`の`version`フィールドにある拡張機能のバージョンをちゃんと編集すること！)
-
-```
-Requires: Vite+
-Build command: `vp install` -> `vp run build:firefox`
-```
+Firefoxでは、一時的なアドオンの読み込みは`about:debugging#/runtime/this-firefox`から行えます。
 
 ### ディレクトリ構成
 
@@ -533,4 +523,51 @@ Web Workerを立てる環境とWeb Workerは`birpc`を使いRPC的に2往復半(
     ④ ↓ await rpc.exec(stdin)
     ⑤ ↑ return ({ status: "ok"; stdout: string } | { status: "RE", message: string })
 [Worker] src/utils/language-workers/<language>/worker.ts
+```
+
+### リリース時の処理
+
+ビルド前に、`wxt.config.ts`と`package.json`の`version`フィールドにある拡張機能のバージョンをちゃんと編集すること！
+
+また、AMO申請時は審査担当者にビルド手順を伝達してください。
+
+```
+Requires: Vite+
+Build command: `vp install` -> `vp run build:firefox`
+```
+
+#### GitHub Releasesへの記載
+
+GitHub Releaseの最初の行にはバッジを3つ置きます。
+順に「READMEへのリンク」「Chrome版のリリース状況とリンク」「Firefox版のリリース状況とリンク」です。
+後ろ2つは状況に応じて更新する必要があり、いちいち書くのは面倒なのでここからコピペしてください。バッジ間は半角スペース区切り。
+
+> [![README](https://img.shields.io/badge/README-gray?logo=github&logoColor=white)](https://github.com/AXT-Studio/Alcove)
+
+```md
+[![README](https://img.shields.io/badge/README-gray?logo=github&logoColor=white)](https://github.com/AXT-Studio/Alcove)
+```
+
+> ![Chrome Web Store: Prepareing...](https://img.shields.io/badge/Prepareing...-lightgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
+> [![Chrome Web Store: Click to Install](https://img.shields.io/badge/Click_to_Install-brightgreen?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/atcoder-in-browser-playgr/peebgngcbbimicflmefcmbobenpfbnok)
+> ![Chrome Web Store: Release Skipped](https://img.shields.io/badge/Release_Skipped-lightgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
+> ![Chrome Web Store: Rejected](https://img.shields.io/badge/Rejected-red?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
+
+```md
+![Chrome Web Store: Prepareing...](https://img.shields.io/badge/Prepareing...-lightgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
+[![Chrome Web Store: Click to Install](https://img.shields.io/badge/Click_to_Install-brightgreen?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/atcoder-in-browser-playgr/peebgngcbbimicflmefcmbobenpfbnok)
+![Chrome Web Store: Release Skipped](https://img.shields.io/badge/Release_Skipped-lightgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
+![Chrome Web Store: Rejected](https://img.shields.io/badge/Rejected-red?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
+```
+
+> ![Firefox Add-ons: Preparing...](https://img.shields.io/badge/Preparing...-lightgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+> [![Firefox Add-ons: Click to Install](https://img.shields.io/badge/Click_to_Install-orange?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/ja/firefox/addon/atcoder-in-browser-playground/)
+> ![Firefox Add-ons: Release Skipped](https://img.shields.io/badge/Release_Skipped-lightgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+> ![Firefox Add-ons: Rejected](https://img.shields.io/badge/Rejected-red?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+
+```md
+![Firefox Add-ons: Preparing...](https://img.shields.io/badge/Preparing...-lightgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+[![Firefox Add-ons: Click to Install](https://img.shields.io/badge/Click_to_Install-orange?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/ja/firefox/addon/atcoder-in-browser-playground/)
+![Firefox Add-ons: Release Skipped](https://img.shields.io/badge/Release_Skipped-lightgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+![Firefox Add-ons: Rejected](https://img.shields.io/badge/Rejected-red?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
 ```
