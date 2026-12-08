@@ -17,7 +17,7 @@ export default defineConfig({
     },
     manifest: ({ browser, manifestVersion }) => {
         return {
-            version: "1.0.2",
+            version: "1.0.3",
             name: "AyaExpTech Alcove",
             description: `競技プログラミングの問題ページに、ブラウザ上で動作が完結するコードエディター・テスターを追加するWeb拡張機能。`,
             permissions: [
