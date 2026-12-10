@@ -1,11 +1,14 @@
 # AyaExpTech Alcove
 
-[![README](https://img.shields.io/badge/README-gray?logo=github&logoColor=white)](https://github.com/AXT-Studio/Alcove) <!-- [![Chrome Web Store: Click to Install](https://img.shields.io/badge/Click_to_Install-brightgreen?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/atcoder-in-browser-playgr/peebgngcbbimicflmefcmbobenpfbnok) [![Firefox Add-ons: Click to Install](https://img.shields.io/badge/Click_to_Install-orange?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/ja/firefox/addon/atcoder-in-browser-playground/) -->
+[![README](https://img.shields.io/badge/README-gray?logo=github&logoColor=white)](https://github.com/AXT-Studio/Alcove) [![Chrome Web Store: Click to Install](https://img.shields.io/badge/Click_to_Install-brightgreen?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/ayaexptech-alcove/deefnlmiedjalbkeanfclcbhkpkpnjfh) [![Firefox Add-ons: Click to Install](https://img.shields.io/badge/Click_to_Install-orange?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/ja/firefox/addon/ayaexptech-alcove/)
 
-![Icon](https://axtech.dev/icons/AyaExpTech/alcove.svg)
+<p align="center">
+  <img width="256" height="256" src="https://axtech.dev/icons/AyaExpTech/alcove.svg" />
+</p>
 
-競技プログラミングの問題ページに、ブラウザ上で動作が完結するコードエディター・テスターを追加するWeb拡張機能。  
-A browser extension that adds a self-contained code editor and tester directly to competitive programming problem pages.
+AyaExpTech Alcove (`/ˈeɪekstek ˈæˌlkoʊv/`のように発音)は、競技プログラミングの問題ページに、ブラウザ上で動作が完結するコードエディター・テスターを追加するWeb拡張機能です。
+
+AyaExpTech Alcove (pronouned like `/ˈeɪekstek ˈæˌlkoʊv/`) is a browser extension that adds a self-contained code editor and tester directly to competitive programming problem pages.
 
 - Supported Browsers: Chromium-based or Firefox-based browsers
 - Supported Languages: TypeScript, JavaScript, Python, Lua, Ruby, Brainfuck, Text
@@ -14,7 +17,7 @@ A browser extension that adds a self-contained code editor and tester directly t
 ## License
 
 copyright (c) 2026- **Ayasaka-Koto (AyaExpTech)**.  
-This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE) file for details.
+This project is licensed under the **MIT License**. See the [LICENSE](./LICENSE) file for details.
 
 > [!NOTE]
 > この拡張機能は、対応言語の一部について、主に入出力を容易に扱うためのテンプレートコードを提供しています。  
@@ -41,8 +44,10 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 
 ## Install
 
-- Chromium-based Browsers → [Chrome Web Store](<>)
-- Firefox-based Browsers → [Firefox Add-ons](<>)
+- Chromium-based Browsers → [Chrome Web Store](https://chromewebstore.google.com/detail/ayaexptech-alcove/deefnlmiedjalbkeanfclcbhkpkpnjfh)
+- Firefox-based Browsers → [Firefox Add-ons](https://addons.mozilla.org/ja/firefox/addon/ayaexptech-alcove/)
+
+現在公開されているバージョンやリリース履歴は、[GitHub Releases](https://github.com/AXT-Studio/Alcove/releases)をご確認ください。
 
 ---
 
@@ -232,7 +237,7 @@ This project is licensed under **the MIT License**. See the [LICENSE](./LICENSE)
 
 #### JavaScript
 
-- Alcove内実行方法: [`@tsrs/wasm`](https://github.com/oxc-project/tsrs/blob/main/npm/tsrs-wasm/README.md)
+- Alcove内実行方法: [`AXT-AyaKoto/quickjs-ng-wasi`](https://github.com/AXT-AyaKoto/quickjs-ng-wasi)
 - 想定ジャッジ
     - AtCoder: `JavaScript (Bun 1.2.21)`, `JavaScript (Node.js 22.19.0)`
 - 制約
@@ -542,32 +547,35 @@ GitHub Releaseの最初の行にはバッジを3つ置きます。
 順に「READMEへのリンク」「Chrome版のリリース状況とリンク」「Firefox版のリリース状況とリンク」です。
 後ろ2つは状況に応じて更新する必要があり、いちいち書くのは面倒なのでここからコピペしてください。バッジ間は半角スペース区切り。
 
-> [![README](https://img.shields.io/badge/README-gray?logo=github&logoColor=white)](https://github.com/AXT-Studio/Alcove)
-
-```md
-[![README](https://img.shields.io/badge/README-gray?logo=github&logoColor=white)](https://github.com/AXT-Studio/Alcove)
-```
-
-> ![Chrome Web Store: Prepareing...](https://img.shields.io/badge/Prepareing...-lightgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
-> [![Chrome Web Store: Click to Install](https://img.shields.io/badge/Click_to_Install-brightgreen?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/atcoder-in-browser-playgr/peebgngcbbimicflmefcmbobenpfbnok)
-> ![Chrome Web Store: Release Skipped](https://img.shields.io/badge/Release_Skipped-lightgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
-> ![Chrome Web Store: Rejected](https://img.shields.io/badge/Rejected-red?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
-
-```md
-![Chrome Web Store: Prepareing...](https://img.shields.io/badge/Prepareing...-lightgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
-[![Chrome Web Store: Click to Install](https://img.shields.io/badge/Click_to_Install-brightgreen?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/atcoder-in-browser-playgr/peebgngcbbimicflmefcmbobenpfbnok)
-![Chrome Web Store: Release Skipped](https://img.shields.io/badge/Release_Skipped-lightgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
-![Chrome Web Store: Rejected](https://img.shields.io/badge/Rejected-red?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
-```
-
-> ![Firefox Add-ons: Preparing...](https://img.shields.io/badge/Preparing...-lightgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
-> [![Firefox Add-ons: Click to Install](https://img.shields.io/badge/Click_to_Install-orange?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/ja/firefox/addon/atcoder-in-browser-playground/)
-> ![Firefox Add-ons: Release Skipped](https://img.shields.io/badge/Release_Skipped-lightgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
-> ![Firefox Add-ons: Rejected](https://img.shields.io/badge/Rejected-red?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
-
-```md
-![Firefox Add-ons: Preparing...](https://img.shields.io/badge/Preparing...-lightgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
-[![Firefox Add-ons: Click to Install](https://img.shields.io/badge/Click_to_Install-orange?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/ja/firefox/addon/atcoder-in-browser-playground/)
-![Firefox Add-ons: Release Skipped](https://img.shields.io/badge/Release_Skipped-lightgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
-![Firefox Add-ons: Rejected](https://img.shields.io/badge/Rejected-red?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
-```
+- README [![README](https://img.shields.io/badge/README-gray?logo=github&logoColor=white)](https://github.com/AXT-Studio/Alcove)
+    ```md
+    [![README](https://img.shields.io/badge/README-gray?logo=github&logoColor=white)](https://github.com/AXT-Studio/Alcove)
+    ```
+- 審査中 ![Chrome Web Store: Under Review...](https://img.shields.io/badge/Under_Review...-slategray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store) ![Firefox Add-ons: Under Review...](https://img.shields.io/badge/Under_Review...-slategray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+    ```md
+    ![Chrome Web Store: Under Review...](https://img.shields.io/badge/Under_Review...-slategray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
+    ```
+    ```md
+    ![Firefox Add-ons: Under Review...](https://img.shields.io/badge/Under_Review...-slategray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+    ```
+- 公開済み [![Chrome Web Store: Click to Install](https://img.shields.io/badge/Click_to_Install-brightgreen?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/ayaexptech-alcove/deefnlmiedjalbkeanfclcbhkpkpnjfh) [![Firefox Add-ons: Click to Install](https://img.shields.io/badge/Click_to_Install-orange?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/ja/firefox/addon/ayaexptech-alcove/)
+    ```md
+    [![Chrome Web Store: Click to Install](https://img.shields.io/badge/Click_to_Install-brightgreen?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/ayaexptech-alcove/deefnlmiedjalbkeanfclcbhkpkpnjfh)
+    ```
+    ```md
+    [![Firefox Add-ons: Click to Install](https://img.shields.io/badge/Click_to_Install-orange?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/ja/firefox/addon/ayaexptech-alcove/)
+    ```
+- 審査却下 ![Chrome Web Store: Rejected](https://img.shields.io/badge/Rejected-darkviolet?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store) ![Firefox Add-ons: Rejected](https://img.shields.io/badge/Rejected-darkviolet?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+    ```md
+    ![Chrome Web Store: Rejected](https://img.shields.io/badge/Rejected-darkviolet?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
+    ```
+    ```md
+    ![Firefox Add-ons: Rejected](https://img.shields.io/badge/Rejected-darkviolet?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+    ```
+- リリーススキップ ![Chrome Web Store: Release Skipped](https://img.shields.io/badge/Release_Skipped-dimgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store) ![Firefox Add-ons: Release Skipped](https://img.shields.io/badge/Release_Skipped-dimgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+    ```md
+    ![Chrome Web Store: Release Skipped](https://img.shields.io/badge/Release_Skipped-dimgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
+    ```
+    ```md
+    ![Firefox Add-ons: Release Skipped](https://img.shields.io/badge/Release_Skipped-dimgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+    ```
