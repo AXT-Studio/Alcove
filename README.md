@@ -542,32 +542,35 @@ GitHub Releaseの最初の行にはバッジを3つ置きます。
 順に「READMEへのリンク」「Chrome版のリリース状況とリンク」「Firefox版のリリース状況とリンク」です。
 後ろ2つは状況に応じて更新する必要があり、いちいち書くのは面倒なのでここからコピペしてください。バッジ間は半角スペース区切り。
 
-> [![README](https://img.shields.io/badge/README-gray?logo=github&logoColor=white)](https://github.com/AXT-Studio/Alcove)
-
-```md
-[![README](https://img.shields.io/badge/README-gray?logo=github&logoColor=white)](https://github.com/AXT-Studio/Alcove)
-```
-
-> ![Chrome Web Store: Prepareing...](https://img.shields.io/badge/Prepareing...-lightgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
-> [![Chrome Web Store: Click to Install](https://img.shields.io/badge/Click_to_Install-brightgreen?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/atcoder-in-browser-playgr/peebgngcbbimicflmefcmbobenpfbnok)
-> ![Chrome Web Store: Release Skipped](https://img.shields.io/badge/Release_Skipped-lightgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
-> ![Chrome Web Store: Rejected](https://img.shields.io/badge/Rejected-red?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
-
-```md
-![Chrome Web Store: Prepareing...](https://img.shields.io/badge/Prepareing...-lightgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
-[![Chrome Web Store: Click to Install](https://img.shields.io/badge/Click_to_Install-brightgreen?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/atcoder-in-browser-playgr/peebgngcbbimicflmefcmbobenpfbnok)
-![Chrome Web Store: Release Skipped](https://img.shields.io/badge/Release_Skipped-lightgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
-![Chrome Web Store: Rejected](https://img.shields.io/badge/Rejected-red?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
-```
-
-> ![Firefox Add-ons: Preparing...](https://img.shields.io/badge/Preparing...-lightgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
-> [![Firefox Add-ons: Click to Install](https://img.shields.io/badge/Click_to_Install-orange?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/ja/firefox/addon/atcoder-in-browser-playground/)
-> ![Firefox Add-ons: Release Skipped](https://img.shields.io/badge/Release_Skipped-lightgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
-> ![Firefox Add-ons: Rejected](https://img.shields.io/badge/Rejected-red?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
-
-```md
-![Firefox Add-ons: Preparing...](https://img.shields.io/badge/Preparing...-lightgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
-[![Firefox Add-ons: Click to Install](https://img.shields.io/badge/Click_to_Install-orange?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/ja/firefox/addon/atcoder-in-browser-playground/)
-![Firefox Add-ons: Release Skipped](https://img.shields.io/badge/Release_Skipped-lightgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
-![Firefox Add-ons: Rejected](https://img.shields.io/badge/Rejected-red?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
-```
+- README [![README](https://img.shields.io/badge/README-gray?logo=github&logoColor=white)](https://github.com/AXT-Studio/Alcove)
+    ```md
+    [![README](https://img.shields.io/badge/README-gray?logo=github&logoColor=white)](https://github.com/AXT-Studio/Alcove)
+    ```
+- 審査中 ![Chrome Web Store: Under Review...](https://img.shields.io/badge/Under_Review...-slategray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store) ![Firefox Add-ons: Under Review...](https://img.shields.io/badge/Under_Review...-slategray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+    ```md
+    ![Chrome Web Store: Under Review...](https://img.shields.io/badge/Under_Review...-slategray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
+    ```
+    ```md
+    ![Firefox Add-ons: Under Review...](https://img.shields.io/badge/Under_Review...-slategray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+    ```
+- 公開済み [![Chrome Web Store: Click to Install](https://img.shields.io/badge/Click_to_Install-brightgreen?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/ayaexptech-alcove/deefnlmiedjalbkeanfclcbhkpkpnjfh) [![Firefox Add-ons: Click to Install](https://img.shields.io/badge/Click_to_Install-orange?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/ja/firefox/addon/ayaexptech-alcove/)
+    ```md
+    [![Chrome Web Store: Click to Install](https://img.shields.io/badge/Click_to_Install-brightgreen?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/ayaexptech-alcove/deefnlmiedjalbkeanfclcbhkpkpnjfh)
+    ```
+    ```md
+    [![Firefox Add-ons: Click to Install](https://img.shields.io/badge/Click_to_Install-orange?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/ja/firefox/addon/ayaexptech-alcove/)
+    ```
+- 審査却下 ![Chrome Web Store: Rejected](https://img.shields.io/badge/Rejected-darkviolet?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store) ![Firefox Add-ons: Rejected](https://img.shields.io/badge/Rejected-darkviolet?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+    ```md
+    ![Chrome Web Store: Rejected](https://img.shields.io/badge/Rejected-darkviolet?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
+    ```
+    ```md
+    ![Firefox Add-ons: Rejected](https://img.shields.io/badge/Rejected-darkviolet?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+    ```
+- リリーススキップ ![Chrome Web Store: Release Skipped](https://img.shields.io/badge/Release_Skipped-dimgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store) ![Firefox Add-ons: Release Skipped](https://img.shields.io/badge/Release_Skipped-dimgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+    ```md
+    ![Chrome Web Store: Release Skipped](https://img.shields.io/badge/Release_Skipped-dimgray?logo=chromewebstore&logoColor=white&label=Chrome%20Web%20Store)
+    ```
+    ```md
+    ![Firefox Add-ons: Release Skipped](https://img.shields.io/badge/Release_Skipped-dimgray?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-ons)
+    ```
