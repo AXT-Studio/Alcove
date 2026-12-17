@@ -38,7 +38,8 @@
         /* 右は何もないので--site-shell-padding-inline空ける */
         right: var(--site-shell-padding-inline);
         width: var(--container-width);
-        z-index: 1000;
+        /* .account-menu-links の z-index (20) より下に配置する */
+        z-index: 19;
         box-sizing: border-box;
     }
 }
